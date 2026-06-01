@@ -2,5 +2,6 @@ __pycache__/
 letter_sequence/data/
 letter_sequence/logs/
 letter_sequence/weights/
+letter_sequence/train_target_models.sh
 .transformers/
 .venv/
