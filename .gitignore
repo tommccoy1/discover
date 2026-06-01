@@ -1,0 +1,5 @@
+letter_sequence/data/
+letter_sequence/logs/
+letter_sequence/weights/
+.transformers/
+.venv/
