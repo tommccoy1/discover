@@ -159,9 +159,7 @@ class EncoderMLP(nn.Module):
         else:
             self.emb_size = emb_size
         
-        # The padding_idx means that the padding token, 0, will be embedded
-        # as a vector of all zeroes that get no gradient
-        self.embedding = nn.Embedding(self.vocab_size, self.emb_size, padding_idx=config.PAD_TOKEN)
+        self.embedding = nn.Embedding(self.vocab_size, self.emb_size)
 
 
         # We have to use this setattr() approach to defining the

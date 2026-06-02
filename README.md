@@ -111,7 +111,7 @@ cd ..
 source letter_sequence/interventions.sh
 ```
 
-3. Aggregate the results
+3. Aggregate the results; they will be in logs/aggregated_intervention_acc.txt
 ```
 cd letter_sequence/
 python aggregate_interventions.py
@@ -133,7 +133,7 @@ cd ..
 source letter_sequence/analogies.sh
 ```
 
-3. Aggregate the results
+3. Aggregate the results; they will be in logs/aggregated_analogy_acc.txt
 ```
 cd letter_sequence/
 python aggregate_analogies.py
