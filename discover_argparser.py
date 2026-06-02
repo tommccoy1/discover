@@ -85,6 +85,14 @@ discover_parser.add_argument("--add_space", help="Add a space at the end of each
 discover_parser.add_argument("--valid_stop_early_index", help="number of validation batches to evaluate on", type=int, default=None)
 discover_parser.add_argument("--valid_acc_stop_early_index", help="number of validation batches to evaluate on for accuracy", type=int, default=None)
 
+# Analogy arguments
+discover_parser.add_argument("--analogy_suffixes", help="prefixes of analogy tests to run", type=str, default="")
+discover_parser.add_argument("--analogy_prefix", help="suffix of analogy files", type=str, default="analogies.")
+discover_parser.add_argument("--task", help="task performed by the decoder", type=str, default="copy")
+discover_parser.add_argument("--intervention_suffixes", help="prefixes of causal intervention tests to run", type=str, default="")
+discover_parser.add_argument("--intervention_prefix", help="suffix of causal intervention files", type=str, default="interventions.")
+discover_parser.add_argument("--discover_json_args", help="json file of saved DISCOVER model configuration to load", type=str, default=None)
+
 # Arguments defining the training
 discover_parser.add_argument("--patience", help="number of checkpoints without improvement to wait before early stopping", type=int, default=5)
 discover_parser.add_argument("--learning_rate_decay_patience", help="when the number of learning rate decays is greater than this, halt training", type=int, default=2)

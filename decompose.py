@@ -309,8 +309,8 @@ if args.eval_swapping:
             accuracy = results["accuracy"]
             agreement = results["agreement"]
 
-            logging.info("Accuracy on " + gen_name + ":" + str(accuracy))
-            logging.info("Agreement on " + gen_name + ":" + str(agreement))
+            logging.info("Accuracy on " + gen_name + ": " + str(accuracy))
+            logging.info("Agreement on " + gen_name + ": " + str(agreement))
 
 
 # Nearest neighbor evaluation: For every item in the test set,

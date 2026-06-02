@@ -1,0 +1,42 @@
+
+
+fo = open("decompose_ood_hypsearch.sh", "w")
+
+for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
+    for task in ["copy", "reverse", "interleave", "sort"]:
+        for index in range(2):
+
+            for l1_lambda in ["0.0", "0.01", "0.001", "0.0001"]:
+
+                if task == "sort":
+                    role_scheme = "abc"
+                else:
+                    role_scheme = "bi"
+
+                task_type = "encoding"
+                if model == "transformer":
+                    task_type = "encoding_seq"
+                    evals = " --eval_swapping --eval_tvd"
+                else:
+                    evals = " --eval_swapping --eval_tvd --eval_nearest_neighbor_test --eval_r_squared"
+
+
+                model_name = model + "_" + task + "_" + str(index)
+                json = "letter_sequence/logs/" + model_name + ".training_args.json"
+
+
+                discover_emb_size = "20"
+
+                if model == "mlp" and task == "sort":
+                    discover_hidden = "128"
+                else:
+                    discover_hidden = "64"
+
+                preliminaries = "module load Python/3.10.8-GCCcore-12.2.0; source .venv/bin/activate; "
+                command = "python decompose.py --json_args " + json + " --discover_hidden_size " + discover_hidden + " --discover_emb_size " + discover_emb_size + " --discover_role_emb_size 20 --discover_role_scheme " + role_scheme + " --discover_has_linear_layer --eval_every 300 --batch_size 32 --model_name tpe_ood_l1" + l1_lambda + "_" + role_scheme + "_" + task_type + "_" + model_name + " --decoder_model_name " + model_name + " --task_type " + task_type + " --encode_on_the_fly" + evals + " --dataset_prefix_to_encode " + task + "_ood_" + role_scheme + " --extra_evaluation_suffixes .gen2_valid --l1_lambda_fillers " + l1_lambda + " --l1_lambda_roles " + l1_lambda
+
+                fo.write(preliminaries + command + "\n")
+
+
+
+

@@ -1,7 +1,14 @@
 __pycache__/
+dsq*
 letter_sequence/data/
 letter_sequence/logs/
 letter_sequence/weights/
+letter_sequence/__pycache__/
+letter_sequence/analogies.sh
+letter_sequence/decompose.sh
+letter_sequence/decompose_ood.sh
+letter_sequence/decompose_ood_hypsearch.sh 
+letter_sequence/interventions.sh
 letter_sequence/train_target_models.sh
 .transformers/
 .venv/

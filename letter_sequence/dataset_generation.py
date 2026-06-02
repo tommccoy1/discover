@@ -24,6 +24,9 @@ parser.add_argument("--min_seq_length", help="minimum sequence length", type=int
 parser.add_argument("--withheld_ltr", help="comma-separated list of withheld letter/position pairs; each pair should be letter-hyphen-position. E.g., A-1,C-3 means to withhold A in position 1 and C in position 3", type=str, default="")
 parser.add_argument("--withheld_rtl", help="comma-separated list of withheld letter/position pairs where positions count from right to left; each pair should be letter-hyphen-position. E.g., A-1,C-3 means to withhold A in position 2nd-from-right and C in position 4th-from-right", type=str, default="")
 parser.add_argument("--withheld_abc", help="comma-separated list of withheld letter/position pairs where positions count from first to last in alphabetical order; each pair should be letter-hyphen-position. E.g., M-1,T-3 means to withhold M in position 2nd in alphabetical order and T in position 4th in alphabetical order", type=str, default="")
+parser.add_argument("--withheld_ltr_valid", help="comma-separated list of withheld letter/position pairs for gen validation; each pair should be letter-hyphen-position. E.g., A-1,C-3 means to withhold A in position 1 and C in position 3", type=str, default="")
+parser.add_argument("--withheld_rtl_valid", help="comma-separated list of withheld letter/position pairs for gen validation where positions count from right to left; each pair should be letter-hyphen-position. E.g., A-1,C-3 means to withhold A in position 2nd-from-right and C in position 4th-from-right", type=str, default="")
+parser.add_argument("--withheld_abc_valid", help="comma-separated list of withheld letter/position pairs for gen validation where positions count from first to last in alphabetical order; each pair should be letter-hyphen-position. E.g., M-1,T-3 means to withhold M in position 2nd in alphabetical order and T in position 4th in alphabetical order", type=str, default="")
 parser.add_argument("--prefix", help="prefix of file to save the sequences to", type=str, default=None)
 parser.add_argument("--task", help="task", type=str, default=None)
 parser.add_argument("--random_seed", help="random seed", type=int, default=12345)
@@ -85,7 +88,13 @@ withhold_ltr_dict = {}
 withhold_rtl_dict = {}
 withhold_abc_dict = {}
 
-for withhold_dict, withhold_str in [(withhold_ltr_dict, args.withheld_ltr), (withhold_rtl_dict, args.withheld_rtl), (withhold_abc_dict, args.withheld_abc)]:
+withhold_ltr_valid_dict = {}
+withhold_rtl_valid_dict = {}
+withhold_abc_valid_dict = {}
+
+for withhold_dict, withhold_str in [(withhold_ltr_dict, args.withheld_ltr), (withhold_rtl_dict, args.withheld_rtl), (withhold_abc_dict, args.withheld_abc),
+                                    (withhold_ltr_valid_dict, args.withheld_ltr_valid), (withhold_rtl_valid_dict, args.withheld_rtl_valid), (withhold_abc_valid_dict, args.withheld_abc_valid)
+        ]:
 
     if len(withhold_str) != 0:
         withhold_pairs = withhold_str.split(",")
@@ -108,15 +117,15 @@ def count_ood(seq):
     tagged_seq = [(index, elt) for index, elt in enumerate(seq)]
 
     for ltr_index, (index, elt) in enumerate(tagged_seq):
-        if ltr_index in withhold_ltr_dict and elt in withhold_ltr_dict[ltr_index]:
+        if (ltr_index in withhold_ltr_dict and elt in withhold_ltr_dict[ltr_index]) or (ltr_index in withhold_ltr_valid_dict and elt in withhold_ltr_valid_dict[ltr_index]):
             indices_ood[index] = 1
 
     for rtl_index, (index, elt) in enumerate(tagged_seq[::-1]):
-        if rtl_index in withhold_rtl_dict and elt in withhold_rtl_dict[rtl_index]:
+        if (rtl_index in withhold_rtl_dict and elt in withhold_rtl_dict[rtl_index]) or (rtl_index in withhold_rtl_valid_dict and elt in withhold_rtl_valid_dict[rtl_index]):
             indices_ood[index] = 1
 
     for abc_index, (index, elt) in enumerate(sorted(tagged_seq, key=lambda x: x[1])):
-        if abc_index in withhold_abc_dict and elt in withhold_abc_dict[abc_index]:
+        if (abc_index in withhold_abc_dict and elt in withhold_abc_dict[abc_index]) or (abc_index in withhold_abc_valid_dict and elt in withhold_abc_valid_dict[abc_index]):
             indices_ood[index] = 1
 
     return len(indices_ood)
@@ -128,8 +137,8 @@ def count_doubly_ood(seq):
         ltr_index = index
         rtl_index = len(seq) - ltr_index - 1
 
-        if ltr_index in withhold_ltr_dict and elt in withhold_ltr_dict[ltr_index]:
-            if rtl_index in withhold_rtl_dict and elt in withhold_rtl_dict[rtl_index]:
+        if (ltr_index in withhold_ltr_dict and elt in withhold_ltr_dict[ltr_index]) or (ltr_index in withhold_ltr_valid_dict and elt in withhold_ltr_valid_dict[ltr_index]):
+            if (rtl_index in withhold_rtl_dict and elt in withhold_rtl_dict[rtl_index]) or (rtl_index in withhold_rtl_valid_dict and elt in withhold_rtl_valid_dict[rtl_index]):
                 number_doubly_ood += 1
 
     return number_doubly_ood
@@ -150,7 +159,7 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # If ood is False, all examples must be in-distribution
 # Else, all examples must be out-of-distribution
 # All examples must be unique
-def generate_examples(min_seq_length, max_seq_length, num_examples_needed, doubly_ood=False, number_ood=0):
+def generate_examples(min_seq_length, max_seq_length, num_examples_needed, doubly_ood=False, number_ood=0, gen_valid=False):
 
     list_examples = []
     dict_examples = {}
@@ -165,7 +174,10 @@ def generate_examples(min_seq_length, max_seq_length, num_examples_needed, doubl
 
         seq = list(np.random.randint(26,size=seq_length))
         seq = [alphabet[x] for x in seq]
-        seq = make_ood(seq, number_ood)
+        if gen_valid:
+            seq = make_ood_valid(seq, number_ood)
+        else:
+            seq = make_ood(seq, number_ood)
         seq = tuple(seq)
 
         if seq not in dict_examples:
@@ -209,6 +221,38 @@ def make_ood(seq, n_ood):
         new_seq = sorted(new_seq)
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_abc_dict[position_to_withhold])
+        shuffle(new_seq)
+
+    return new_seq
+
+
+# Given a sequence, modify n_ood of its
+# elements to make them out-of-distribution
+def make_ood_valid(seq, n_ood):
+
+    positions_to_withhold = list(range(len(seq)))
+    shuffle(positions_to_withhold)
+    positions_to_withhold = positions_to_withhold[:n_ood]
+
+    new_seq = seq[:]
+
+    # If we're doing bidirectional withholding, we assume that
+    # the call is set up such that left-to-right whithholding
+    # automatically takes care of bidirectional withholding too
+    if len(withhold_ltr_valid_dict) != 0:
+        for position_to_withhold in positions_to_withhold:
+            new_seq[position_to_withhold] = random.choice(withhold_ltr_valid_dict[position_to_withhold])
+
+    elif len(withhold_rtl_valid_dict) != 0:
+        new_seq = new_seq[::-1]
+        for position_to_withhold in positions_to_withhold:
+            new_seq[position_to_withhold] = random.choice(withhold_rtl_valid_dict[position_to_withhold])
+        new_seq = new_seq[::-1]
+
+    elif len(withhold_abc_valid_dict) != 0:
+        new_seq = sorted(new_seq)
+        for position_to_withhold in positions_to_withhold:
+            new_seq[position_to_withhold] = random.choice(withhold_abc_valid_dict[position_to_withhold])
         shuffle(new_seq)
 
     return new_seq
@@ -266,6 +310,14 @@ if args.n_gen > 0:
         gen_set = ood_examples
         
         pairs_to_file(gen_set, args.data_dir + args.prefix + ".gen" + str(number_ood))
+
+        if args.withheld_ltr != "" and args.withheld_rtl != "":
+            ood_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=True, number_ood=number_ood, gen_valid=True)
+        else:
+            ood_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=False, number_ood=number_ood, gen_valid=True)
+        gen_set = ood_examples
+        
+        pairs_to_file(gen_set, args.data_dir + args.prefix + ".gen" + str(number_ood) + "_valid")
 
 
 with open(args.data_dir + args.prefix + ".dataset_creation_args.json", 'w') as fo:
