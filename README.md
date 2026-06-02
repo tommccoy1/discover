@@ -140,6 +140,38 @@ python aggregate_analogies.py
 ```
 
 
+## Period encoding experiments
+
+### SVO sentences
+
+1. Generate the sentences:
+```
+cd svo
+python svo_sentence_generator.py
+```
+
+2. Encode the sentences
+```
+python encoding_scriptwriter.py
+cd ..
+source svo/encodings.sh
+```
+
+### Lists
+
+1. Generate the lists
+```
+cd list_3_5
+python list_generator.py
+```
+
+2. Encode the lists
+```
+python encoding_scriptwriter.py
+cd ..
+source list_3_5/encodings.sh
+```
+
 
 
 

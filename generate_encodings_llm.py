@@ -16,7 +16,7 @@ from discover_argparser import discover_parser
 import os
 os.environ['HF_HOME'] = '.transformers/'
 
-from transformers import AutoTokenizer, AutoModelForCausalLM, GPT2Tokenizer, GPT2LMHeadModel, Gemma3ForCausalLM, GptOssForCausalLM
+from transformers import AutoTokenizer, AutoModelForCausalLM, GPT2Tokenizer, GPT2LMHeadModel, Gemma3ForConditionalGeneration, GptOssForCausalLM
 
 if torch.cuda.is_available():
     device = torch.device('cuda')
@@ -37,6 +37,7 @@ parser.add_argument("--space_before_token", help="put a space before the token t
 parser.add_argument("--layers", help="layers to save, separated by commas (no spaces)", type=str, default=None) 
 parser.add_argument("--headers", help="input files have headers", action='store_true')
 parser.add_argument("--batch_size", help="batch size", type=int, default=32)
+parser.add_argument("--files_to_encode", help="suffixes of files to generate LLM encodings for", type=str, default=".test,.train,.valid,.gen_subj,.gen_obj,.gen_both,.gen,.gen1,.gen2,.gen3,.gen4,.gen5,.gen1_valid,.gen2_valid,.gen3_valid,.gen4_valid,.gen5_valid,.gen1_test,.gen2_test,.gen3_test,.gen4_test,.gen5_test")
 args = parser.parse_args()
 
 
@@ -68,7 +69,7 @@ elif args.architecture.lower().startswith("llama"):
 elif args.architecture.startswith("gemma"):
     model_name = "google/" + args.architecture
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = Gemma3ForCausalLM.from_pretrained(model_name, torch_dtype=torch.bfloat16, device_map="auto")
+    model = Gemma3ForConditionalGeneration.from_pretrained(model_name, torch_dtype=torch.bfloat16, device_map="auto")
 elif args.architecture.lower().startswith("pythia"):
     model_name = "EleutherAI/" + args.architecture
     tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -79,10 +80,6 @@ elif args.architecture.lower().startswith("qwen"):
     model = AutoModelForCausalLM.from_pretrained(model_name, device_map="auto").to(device)
 elif args.architecture.lower().startswith("olmo"):
     model_name = "allenai/" + args.architecture
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForCausalLM.from_pretrained(model_name, device_map="auto").to(device)
-elif args.architecture.lower().startswith("mistral"):
-    model_name = "mistralai/" + args.architecture
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModelForCausalLM.from_pretrained(model_name, device_map="auto").to(device)
 
@@ -103,7 +100,7 @@ else:
 # Encode sequences
 ####################################################################
 
-for file_suffix in [".test", ".train", ".valid", ".gen"]:
+for file_suffix in args.files_to_encode.split(","):
     filename = args.dataset_prefix + file_suffix
     if filename in os.listdir(args.data_dir):
         fi = open(args.data_dir + filename)

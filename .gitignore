@@ -1,6 +1,9 @@
 __pycache__/
 dsq*
 job*
+*.log
+*.err
+*.scr
 letter_sequence/data/
 letter_sequence/logs/
 letter_sequence/weights/
@@ -11,5 +14,8 @@ letter_sequence/decompose_ood.sh
 letter_sequence/decompose_ood_hypsearch.sh 
 letter_sequence/interventions.sh
 letter_sequence/train_target_models.sh
+svo/data/
+svo/logs/
+svo/weights/
 .transformers/
 .venv/
