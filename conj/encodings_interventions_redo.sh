@@ -1,1 +1,0 @@
-python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/conj/data/ --architecture OLMo-2-1124-13B --dataset_prefix sentences --token_to_encode . --layers 1,10,20,30,40 --headers --batch_size 32 --files_to_encode .interventions

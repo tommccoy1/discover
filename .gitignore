@@ -4,7 +4,7 @@ job*
 *.log
 *.err
 *.scr
-*runall.sh
+*run_all.sh
 letter_sequence/data/
 letter_sequence/logs/
 letter_sequence/weights/
@@ -48,6 +48,9 @@ list_5_5/standardization_ood_split.sh
 list_5_5/hidden_decoder.sh
 list_5_5/decompose_llms_l1_hypsearch.sh
 list_5_5/decompose_llms.sh
+list_5_5/analogies.sh
+list_5_5/decompose_llms_ood.sh
+list_5_5/interventions.sh
 conj/data/
 conj/logs/
 conj/weights/
@@ -59,5 +62,8 @@ conj/standardization.sh
 conj/standardization_oodsameverb.sh
 conj/hidden_decoder.sh
 conj/decompose_llms.sh
+conj/analogies.sh
+conj/decompose_llms_ood_sameverb.sh
+conj/interventions.sh
 .transformers/
 .venv/
