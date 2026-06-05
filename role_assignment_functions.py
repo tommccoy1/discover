@@ -7,6 +7,7 @@ import json
 from collections import defaultdict
 
 from token_dictionary import *
+from dep_parse import *
 
 import logging
 
@@ -326,6 +327,74 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
     elif role_scheme == "biabc":
         seq2roles = create_sort_roles(rev=False, biabc=True) 
 
+
+
+    elif role_scheme == "svo_causal":
+        seq2roles = create_svo_causal_roles(subj=True, obj=True, verb=True, distinct_args=True, bow=False)
+    elif role_scheme == "vargs_causal":
+        seq2roles = create_svo_causal_roles(subj=True, obj=True, verb=True, distinct_args=False, bow=False)
+    elif role_scheme == "bow_causal":
+        seq2roles = create_svo_causal_roles(subj=True, obj=True, verb=True, distinct_args=False, bow=True)
+    elif role_scheme == "s_causal":
+        seq2roles = create_svo_causal_roles(subj=True, obj=False, verb=False, distinct_args=True, bow=False)
+    elif role_scheme == "v_causal":
+        seq2roles = create_svo_causal_roles(subj=False, obj=False, verb=True, distinct_args=True, bow=False)
+    elif role_scheme == "o_causal":
+        seq2roles = create_svo_causal_roles(subj=False, obj=True, verb=False, distinct_args=True, bow=False)
+    elif role_scheme == "svo_lexical_causal":
+        seq2roles = create_svo_lexical_causal_roles()
+
+
+
+    elif role_scheme == "snvnon_conj":
+        seq2roles = create_snvnon_conj_roles()
+    elif role_scheme == "snvnon_lex_conj":
+        seq2roles = create_snvnon_lex_conj_roles()
+
+
+
+    elif role_scheme == "bow_list":
+        seq2roles = create_bow_list_roles()
+    elif role_scheme == "ltr_list":
+        seq2roles = create_ltr_list_roles()
+    elif role_scheme == "rtl_list":
+        seq2roles = create_rtl_list_roles()
+    elif role_scheme == "bi_list":
+        seq2roles = create_bi_list_roles()
+    elif role_scheme.startswith("indivltr") and role_scheme.endswith("list"):
+        n = int(role_scheme.split("_")[1])
+        seq2roles = create_firstlastnsingle_list_roles(first=True, n=n)
+    elif role_scheme.startswith("indivrtl") and role_scheme.endswith("list"):
+        n = int(role_scheme.split("_")[1])
+        seq2roles = create_firstlastnsingle_list_roles(first=False, n=n)
+    elif role_scheme == "predecessor_list":
+        seq2roles = create_predecessor_successor_list_roles(length=False, successor=False)
+    elif role_scheme == "successor_list":
+        seq2roles = create_predecessor_successor_list_roles(length=False, successor=True)
+
+
+
+    elif role_scheme == "bow_var":
+        seq2roles = create_bow_var_roles()
+    elif role_scheme == "ltr_var":
+        seq2roles = create_ltr_var_roles()
+    elif role_scheme == "rtl_var":
+        seq2roles = create_rtl_var_roles()
+    elif role_scheme == "bi_var":
+        seq2roles = create_bi_var_roles()
+    elif role_scheme == "path2root_var":
+        seq2roles = create_path2root_var_roles()
+    elif role_scheme == "path2rootnoroot_var":
+        seq2roles = create_path2rootnoroot_var_roles()
+    elif role_scheme == "head_var":
+        seq2roles = create_head_var_roles()
+    elif role_scheme == "headnoroot_var":
+        seq2roles = create_headnoroot_var_roles()
+    elif role_scheme == "maximal_var":
+        seq2roles = create_maximal_var_roles()
+
+
+
     return seq2roles
 
 
@@ -607,9 +676,376 @@ def create_sort_roles(rev=False, biabc=False):
 
 
 
+# Roles specific to the case where the sentence is
+# of the form "The SUBJECT VERBED the OBJECT"
+def create_svo_causal_roles(subj=False, obj=False, verb=False, distinct_args=False, bow=False):
+
+    def svo_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        words = sentence.split()
+
+        fillers = []
+        roles = []
+
+        if subj:
+            fillers.append(words[1])
+            if bow:
+                roles.append("word")
+            elif distinct_args:
+                roles.append("subj")
+            else:
+                roles.append("arg")
+
+        if obj:
+            fillers.append(words[4])
+            if bow:
+                roles.append("word")
+            elif distinct_args:
+                roles.append("obj")
+            else:
+                roles.append("arg")
+
+        if verb:
+            fillers.append(words[2])
+            if bow:
+                roles.append("word")
+            else:
+                roles.append("verb")
+
+        return fillers, roles
+
+    return svo_roles
+
+
+def create_svo_lexical_causal_roles():
+
+    def svo_lexical_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        words = sentence.split()
+
+        subj = words[1]
+        verb = words[2]
+        obj = words[4]
+
+        fillers = [subj, verb, obj]
+        roles = ["subj_" + verb, "verb", "obj_" + verb]
+
+        return fillers, roles
+
+    return svo_lexical_roles
 
 
 
+
+
+def create_snvnon_conj_roles():
+
+    def snvnon_conj_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "").replace(",", "")
+        words = sentence.split()
+
+        subj1 = words[1]
+        verb1 = words[2]
+        obj1 = words[4]
+        subj2 = words[7]
+        verb2 = words[8]
+        obj2 = words[10]
+
+        fillers = [subj1, verb1, obj1, subj2, verb2, obj2]
+        roles = ["subj1", "verb1", "obj1", "subj2", "verb2", "obj2"]
+
+        return fillers, roles
+
+    return snvnon_conj_roles
+
+
+
+def create_snvnon_lex_conj_roles():
+
+    def snvnon_lex_conj_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "").replace(",", "")
+        words = sentence.split()
+
+        subj1 = words[1]
+        verb1 = words[2]
+        obj1 = words[4]
+        subj2 = words[7]
+        verb2 = words[8]
+        obj2 = words[10]
+
+        fillers = [subj1, verb1, obj1, subj2, verb2, obj2]
+        roles = ["subj1_" + verb1, "verb1", "obj1_" + verb1, "subj2_" + verb2, "verb2", "obj2_" + verb2]
+
+        return fillers, roles
+
+    return snvnon_lex_conj_roles
+
+
+
+
+
+
+
+
+
+# Roles specific to lists passed to an autoregressive language model
+
+def create_bow_list_roles():
+
+    def bow_list_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        sentence = sentence[sentence.index(":")+1:].strip()
+        words = [word.strip() for word in sentence.split(",")]
+
+        fillers = words
+        roles = [0 for _ in words]
+
+        return fillers, roles
+
+    return bow_list_roles
+
+
+
+
+def create_ltr_list_roles():
+
+    def ltr_list_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        sentence = sentence[sentence.index(":")+1:].strip()
+        words = [word.strip() for word in sentence.split(",")]
+
+        fillers = words
+        roles = ["LTR" + str(x) for x in list(range(len(words)))]
+
+        return fillers, roles
+
+    return ltr_list_roles
+
+def create_rtl_list_roles():
+
+    def rtl_list_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        sentence = sentence[sentence.index(":")+1:].strip()
+        words = [word.strip() for word in sentence.split(",")]
+
+        fillers = words
+        roles = ["RTL" + str(x) for x in list(range(len(words)))[::-1]]
+
+        return fillers, roles
+
+    return rtl_list_roles
+
+
+def create_bi_list_roles():
+
+    def bi_list_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        sentence = sentence[sentence.index(":")+1:].strip()
+        words = [word.strip() for word in sentence.split(",")]
+
+        fillers = words
+
+        ltr = list(range(len(words)))
+        rtl = list(range(len(words)))[::-1]
+        bi = zip(ltr, rtl)
+        roles = [x for x in bi]
+
+        return fillers, roles
+
+    return bi_list_roles
+
+
+def create_firstlastnsingle_list_roles(first=True, n=0):
+
+    def firstlastnsingle_list_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        sentence = sentence[sentence.index(":")+1:].strip()
+        words = [word.strip() for word in sentence.split(",")]
+
+        if not first:
+            words = words[::-1]
+
+        fillers = [words[n]]
+
+        if first:
+            rolename = "ltr_" + str(n)
+        else:
+            rolename = "rtl_" + str(n)
+
+        roles = [rolename]
+
+        return fillers, roles
+
+    return firstlastnsingle_list_roles
+
+def create_predecessor_successor_list_roles(length=False, successor=False):
+
+    def predecessor_list_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch].replace(".", "")
+        sentence = sentence[sentence.index(":")+1:].strip()
+        words = [word.strip() for word in sentence.split(",")]
+
+        augmented_words = ["#"] + words + ["#"]
+        if successor:
+            fillers = augmented_words[:-1]
+            roles = ["_" + x for x in augmented_words[1:]]
+        else:
+            fillers = augmented_words[1:]
+            roles = [x + "_" for x in augmented_words[:-1]]
+
+        if length:
+            roles = [x + "_L" + str(len(words)) for x in roles]
+
+        return fillers, roles
+
+    return predecessor_list_roles
+
+
+
+
+def create_bow_var_roles():
+
+    def bow_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words[1:] # Ignore root
+        roles = ["w" for _ in fillers]
+
+        return fillers, roles
+
+    return bow_var_roles
+
+
+def create_ltr_var_roles():
+
+    def ltr_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words[1:] # Ignore root
+        roles = ["LTR" + str(x) for x in range(len(fillers))]
+
+        return fillers, roles
+
+    return ltr_var_roles
+
+def create_rtl_var_roles():
+
+    def rtl_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words[1:] # Ignore root
+        roles = ["RTL" + str(x) for x in range(len(fillers))][::-1]
+
+        return fillers, roles
+
+    return rtl_var_roles
+
+def create_bi_var_roles():
+
+    def bi_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words[1:] # Ignore root
+        roles_ltr = ["LTR" + str(x) for x in range(len(fillers))]
+        roles_rtl = ["RTL" + str(x) for x in range(len(fillers))][::-1]
+
+        roles = [str(x) for x in list(zip(roles_ltr, roles_rtl))]
+
+        return fillers, roles
+
+    return bi_var_roles
+
+
+def create_path2root_var_roles():
+
+    def path2root_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words
+
+        roles = all_paths(parent_indices, parent_types)
+
+        return fillers, roles
+
+    return path2root_var_roles
+
+def create_path2rootnoroot_var_roles():
+
+    def path2rootnoroot_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words[1:]
+
+        roles = all_paths(parent_indices, parent_types)[1:]
+
+        return fillers, roles
+
+    return path2rootnoroot_var_roles
+
+
+def create_head_var_roles():
+
+    def head_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words
+
+        roles = heads(words, parent_indices)
+
+        return fillers, roles
+
+    return head_var_roles
+
+def create_headnoroot_var_roles():
+
+    def headnoroot_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        parent_indices, parent_types, words = dep_parse(sentence)
+        fillers = words[1:]
+
+        roles = heads(words, parent_indices)[1:]
+
+        return fillers, roles
+
+    return headnoroot_var_roles
+
+
+def create_maximal_var_roles():
+
+    def maximal_var_roles(seq, batch, index_in_batch):
+
+        sentence = batch["sentence"][index_in_batch]
+        fillers = simple_tokenize(sentence)
+        poses = sent2pos(fillers)
+        joined_poses = "_".join(poses)
+
+        roles = []
+
+        for index, _ in enumerate(poses):
+            role = poses[:index] + ["*" + poses[index] + "*"] + poses[index+1:]
+            roles.append("_".join(role))
+
+        return fillers, roles
+
+    return maximal_var_roles
 
 
 

@@ -4,9 +4,9 @@ fo = open("decompose_ood_hypsearch.sh", "w")
 
 for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
     for task in ["copy", "reverse", "interleave", "sort"]:
-        for index in range(2):
+        for index in range(5):
 
-            for l1_lambda in ["0.0", "0.01", "0.001", "0.0001"]:
+            for l1_lambda in ["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]:
 
                 if task == "sort":
                     role_scheme = "abc"

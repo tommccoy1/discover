@@ -26,6 +26,7 @@ parser.add_argument("--role_scheme", help="task", type=str, default=None)
 parser.add_argument("--random_seed", help="random seed", type=int, default=None)
 parser.add_argument("--data_dir", help="directory for saving data", type=str, default="data/")
 parser.add_argument("--same_length", help="for BOW or Tree interventions, whether all sequences should be the same length (for bidirectional, they have to be; for LTR and RTL, they have to not be; so this argument is not used in those cases). If false, they must be different lengths.", action='store_true')
+parser.add_argument("--withheld_prev_list", help="list of prefixes of previously-generated data that should be withheld", type=str, default=None)
 args = parser.parse_args()
 
 if args.random_seed is None:
@@ -50,10 +51,9 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # All examples must be unique
 # The argument repeats_allowed governs whether
 # letters can be repeated within a sequence
-def generate_examples(min_seq_length, max_seq_length, num_examples_needed, repeats_allowed=True):
+def generate_examples(min_seq_length, max_seq_length, num_examples_needed, repeats_allowed=True, dict_examples={}):
 
     list_examples = []
-    dict_examples = {}
 
     num_examples = 0
     while num_examples < num_examples_needed:
@@ -340,22 +340,43 @@ def tree_intervention_from_example(example):
 # Generate the interventions
 ####################################################################
 
+seen_examples = {}
+if args.withheld_prev_list is not None:
+
+    for withheld_prev in args.withheld_prev_list.split(","):
+
+        for suffix in [".train", ".valid", ".test"]:
+
+            fi = open(args.data_dir + withheld_prev + suffix, "r")
+
+            first = True
+            for line in fi:
+                if first:
+                    first = False
+                    continue
+                else:
+                    seq = tuple(line.strip().split("\t")[0].split())
+                    seen_examples[seq] = 1
+
+            fi.close()
+
+
 interventions = []
 
 if args.role_scheme == "ltr":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
         interventions.append(ltr_intervention_from_example(seq1))
 elif args.role_scheme == "rtl":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
         interventions.append(rtl_intervention_from_example(seq1))
 elif args.role_scheme == "bi":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
         interventions.append(bidirectional_intervention_from_example(seq1))
 elif args.role_scheme == "bow":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False, dict_examples=seen_examples)
     for seq1 in seq1s:
         new_intervention = bow_intervention_from_example(seq1)
         if new_intervention is not None:
@@ -363,7 +384,7 @@ elif args.role_scheme == "bow":
             if len(interventions) == args.n:
                 break
 elif args.role_scheme == "tree":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
         new_intervention = tree_intervention_from_example(seq1)
         if new_intervention is not None:
@@ -371,7 +392,7 @@ elif args.role_scheme == "tree":
             if len(interventions) == args.n:
                 break
 elif args.role_scheme == "abc":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False, dict_examples=seen_examples)
     for seq1 in seq1s:
         new_intervention = abc_intervention_from_example(seq1)
         if new_intervention is not None:

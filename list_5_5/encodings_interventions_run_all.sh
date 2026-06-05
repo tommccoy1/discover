@@ -1,0 +1,7 @@
+sbatch list_5_5/encodings_interventions_1.scr
+sbatch list_5_5/encodings_interventions_2.scr
+sbatch list_5_5/encodings_interventions_3.scr
+sbatch list_5_5/encodings_interventions_4.scr
+sbatch list_5_5/encodings_interventions_5.scr
+sbatch list_5_5/encodings_interventions_6.scr
+sbatch list_5_5/encodings_interventions_7.scr

@@ -1,0 +1,7 @@
+sbatch conj/encodings_ood_sameverb_1.scr
+sbatch conj/encodings_ood_sameverb_2.scr
+sbatch conj/encodings_ood_sameverb_3.scr
+sbatch conj/encodings_ood_sameverb_4.scr
+sbatch conj/encodings_ood_sameverb_5.scr
+sbatch conj/encodings_ood_sameverb_6.scr
+sbatch conj/encodings_ood_sameverb_7.scr

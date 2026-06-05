@@ -239,7 +239,8 @@ if args.extra_evaluation_suffixes is not None:
     for extra_evaluation_suffix in args.extra_evaluation_suffixes.split(","):
         
         gen_set = DataLoader(args.data_dir + file_prefix + args.dataset_prefix_to_encode + extra_evaluation_suffix + file_suffix, args.batch_size, stream=args.stream, batches_per_buffer=args.batches_per_buffer, shuffle=args.shuffle, headers=args.headers, role_scheme=args.discover_role_scheme, src_token2idx=src_token2idx, trg_token2idx=trg_token2idx, pad_src_left=args.pad_src_left, pad_trg_left=args.pad_trg_left, uniform_src_length=args.uniform_src_length, uniform_trg_length=args.uniform_trg_length, input_sos=args.input_sos, encoding_is_seq=args.encoding_is_seq, dataset_size=args.training_size, encoding_model=None, standardization_filename=args.standardization_filename)
-        gen_set.encoding_model = encoding_model
+        if args.encode_on_the_fly:
+            gen_set.encoding_model = encoding_model
         gen_set.reset(hard_reset=True)
 
         extra_eval_sets.append([extra_evaluation_suffix, gen_set])

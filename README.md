@@ -157,6 +157,42 @@ cd ..
 source svo/encodings.sh
 ```
 
+3. Compute means and standard deviations for z-scoring
+```
+cd svo
+python standardization_scriptwriter.py
+cd ..
+source svo/standardization.sh
+```
+
+4. Train decoder
+```
+cd svo
+python decoder_scriptwriter.py
+cd ..
+source svo/hidden_decoder.sh
+cd svo
+
+# Results will be in logs/aggregated_hidden_decoder_accs.txt 
+python aggregate_decoder_acc.py 
+```
+
+5. Run DISCOVER
+```
+cd svo/
+python decompose_scriptwriter.py 
+cd ..
+source svo/decompose_llms.sh
+cd svo
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results.py 
+```
+
+
 ### Lists
 
 1. Generate the lists
@@ -172,6 +208,365 @@ cd ..
 source list_3_5/encodings.sh
 ```
 
+3. Compute means and standard deviations for z-scoring
+```
+cd list_3_5
+python standardization_scriptwriter.py
+cd ..
+source list_3_5/standardization.sh
+```
 
+4. Train decoder
+```
+cd list_3_5
+python decoder_scriptwriter.py
+cd ..
+source list_3_5/hidden_decoder.sh
+
+
+# Results will be in logs/aggregated_hidden_decoder_accs.txt 
+python aggregate_decoder_acc.py 
+```
+
+
+5. Run DISCOVER
+```
+cd list_3_5/
+python decompose_scriptwriter.py 
+cd ..
+source list_3_5/decompose_llms.sh
+cd list_3_5/
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results.py
+```
+
+
+
+### Complex sentences
+
+1. Generate the sentences:
+```
+cd complex
+python sentence_generator.py
+```
+
+2. Encode the sentences
+```
+python encoding_scriptwriter.py
+cd ..
+source complex/encodings.sh
+```
+
+
+3. Compute means and standard deviations for z-scoring
+```
+cd complex
+python standardization_scriptwriter.py
+cd ..
+source complex/standardization.sh
+```
+
+4. Train decoder
+```
+cd complex
+python decoder_scriptwriter.py
+cd ..
+source complex/hidden_decoder.sh
+
+
+# Results will be in logs/aggregated_hidden_decoder_accs.txt 
+python aggregate_decoder_acc.py 
+```
+
+
+5. Run DISCOVER
+```
+cd complex/
+python decompose_scriptwriter.py
+cd ..
+source complex/decompose_llms.sh
+cd complex/
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results.py
+```
+
+
+
+
+### OOD: Lists
+
+1. Generate the sentences
+```
+cd list_5_5
+python list_generator.py
+python list_generator_ood.py 
+```
+
+2. Encode the sentences
+```
+python encoding_scriptwriter.py 
+python encoding_scriptwriter_ood_split.py
+cd ..
+source list_5_5/encodings.sh
+source list_5_5/encodings_ood_split.sh
+```
+
+3. Compute means and standard deviations for z-scoring
+```
+cd list_5_5
+python standardization_scriptwriter.py
+python standardization_scriptwriter_ood_split.py
+cd ..
+source list_5_5/standardization.sh
+source list_5_5/standardization_ood_split.sh
+```
+
+4. Train decoder
+```
+cd list_5_5/
+python decoder_scriptwriter.py
+cd ..
+source list_5_5/hidden_decoder.sh
+
+# Results will be in logs/aggregated_hidden_decoder_accs.txt 
+python aggregate_decoder_acc.py
+```
+
+5. Run a hypothesis search for the L1 lambda hyperparameter
+```
+cd list_5_5
+python decompose_scriptwriter_l1.py
+cd ..
+source list_5_5/decompose_llms_l1_hypsearch.sh
+```
+
+
+5. Run DISCOVER
+```
+cd list_5_5/
+python decompose_scriptwriter_ood.py
+cd ..
+source list_5_5/decompose_llms_ood.sh
+cd list_5_5/
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results_ood.py
+```
+
+
+
+
+
+### OOD: Sentences
+
+1. Generate the sentences
+```
+cd conj
+python sentence_generator.py 
+python sentence_generator_ood_sameverb.py  
+```
+
+2. Encode the sentences
+```
+python encoding_scriptwriter.py 
+python encoding_scriptwriter_oodsameverb.py 
+cd ..
+source conj/encodings.sh
+source conj/encodings_ood_sameverb.sh
+```
+
+
+3. Compute means and standard deviations for z-scoring
+```
+cd conj
+python standardization_scriptwriter.py
+python standardization_scriptwriter_oodsameverb.py
+cd ..
+source conj/standardization.sh
+source conj/standardization_oodsameverb.sh
+```
+
+4. Train decoder
+```
+cd conj/
+python decoder_scriptwriter.py
+cd ..
+source conj/hidden_decoder.sh
+```
+
+
+5. Run DISCOVER
+```
+cd conj/
+python decompose_scriptwriter_ood.py
+cd ..
+source conj/decompose_llms_ood_sameverb.sh
+cd conj/
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results_ood.py
+```
+
+
+
+### Analogies: Lists
+
+1. Generate the analogies
+```
+cd list_5_5
+python analogy_generator.py
+```
+
+2. Encode the analogy sentences
+```
+python get_analogy_sentences.py
+python encoding_scriptwriter_analogies.py
+
+cd ..
+source list_5_5/encodings_analogies.sh
+```
+
+3. Run analogies
+```
+cd list_5_5
+python analogy_scriptwriter.py
+cd ..
+source list_5_5/analogies.sh
+cd list_5_5
+
+# Results will be in logs/aggregated_analogy_acc.txt 
+python aggregate_analogy_acc.py
+```
+
+
+### Analogies: Sentences
+
+1. Generate the analogies
+```
+cd conj
+python analogy_generator.py
+```
+
+2. Encode the analogy sentences
+```
+python get_analogy_sentences.py
+python encoding_scriptwriter_analogies.py 
+cd ../
+source conj/encodings_analogies.sh 
+```
+
+3. Run analogies
+```
+cd conj
+python analogy_scriptwriter.py
+cd ..
+source conj/analogies.sh
+cd conj
+
+# Results will be in logs/aggregated_analogy_acc.txt 
+python aggregate_analogy_acc.py 
+```
+
+
+
+### Interventions: Lists
+
+1. Generate the intervention data
+```
+cd list_5_5
+python intervention_generator.py
+```
+
+2. Encode the intervention sentences
+```
+python get_intervention_sentences.py
+python encoding_scriptwriter_interventions.py
+source encodings_interventions.sh
+```
+
+3. Run DISCOVER
+```
+cd list_5_5/
+python decompose_scriptwriter.py
+cd ..
+source list_5_5/decompose_llms.sh
+cd list_5_5/
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results.py
+```
+
+4. Run interventions
+```
+python intervention_scriptwriter.py
+cd ../
+source list_5_5/interventions.sh
+cd list_5_5
+
+# Results will be in logs/aggregated_intervention_acc.txt 
+python aggregate_intervention_acc.py 
+```
+
+
+
+### Interventions: Sentences
+
+1. Generate the intervention data
+```
+cd conj
+python intervention_generator.py
+```
+
+2. Encode the intervention sentences
+```
+python get_intervention_sentences.py 
+python encoding_scriptwriter_interventions.py 
+source conj/encodings_interventions.sh
+```
+
+
+3. Run DISCOVER
+```
+cd conj/
+python decompose_scriptwriter.py
+cd ..
+source conj/decompose_llms.sh
+cd conj/
+
+# Results will be in:
+#   logs/aggregated_tpe_acc.txt
+#   logs/aggregated_tpe_agr.txt
+#   logs/aggregated_tpe_r2.txt
+python aggregate_tpe_results.py
+```
+
+
+4. Run interventions
+```
+python intervention_scriptwriter.py
+cd ../
+source conj/interventions.sh
+cd conj
+
+# Results will be in logs/aggregated_intervention_acc.txt 
+python aggregate_intervention_acc.py
+```
 
 

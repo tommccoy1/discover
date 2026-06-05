@@ -241,7 +241,7 @@ if args.analogy_suffixes != "":
 
         if args.architecture == "HiddenDecoder":
             encodings = {}
-            fi_encoding = open(args.data_dir + args.encoder_model_name + "_" + args.dataset_prefix_to_encode + args.analogy_suffix + "_encodings", "r")
+            fi_encoding = open(args.data_dir + args.encoder_model_name + "_" + args.dataset_prefix_to_encode + "." + analogy_suffix + "_encodings", "r")
             first = True
             for line in fi_encoding:
                 if first:
@@ -370,7 +370,7 @@ if args.intervention_suffixes != "":
 
         if args.architecture == "HiddenDecoder":
             encodings = {}
-            fi_encoding = open(args.data_dir + args.encoder_model_name + "_" + args.dataset_prefix_to_encode + args.intervention_prefix + "_encodings", "r")
+            fi_encoding = open(args.data_dir + args.encoder_model_name + "_" + args.dataset_prefix_to_encode + "." + intervention_suffix + "_encodings", "r")
             first = True
             for line in fi_encoding:
                 if first:

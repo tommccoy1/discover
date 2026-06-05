@@ -16,13 +16,13 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
             role_scheme = "bi"
 
 
-        accs_gen2 = [[], [], [], []]
+        accs_gen2 = [[], [], [], [], [], []]
 
-        for top_index in range(2):
+        for top_index in range(5):
 
             best_acc = -1
             best_l1_lambda = None
-            for index, l1_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001"]): 
+            for index, l1_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]): 
                 
                 count_total += 1
 
@@ -53,11 +53,19 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
 
         best_acc = -1
         best_l1_lambda = None
-        for index, l1_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001"]):
-            avg_acc = (float(accs_gen2[index][0]) + float(accs_gen2[index][1]))/2
-            if avg_acc > best_acc:
-                best_acc = avg_acc 
-                best_l1_lambda = l1_lambda
+        any_short = False
+        for index, l1_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]):
+            if len(accs_gen2[index]) == 5:
+                avg_acc = sum([float(elt) for elt in accs_gen2[index]])/len(accs_gen2[index])
+                if avg_acc > best_acc:
+                    best_acc = avg_acc 
+                    best_l1_lambda = l1_lambda
+            else:
+                any_short = True
+
+        if any_short:
+            best_acc = -1
+            best_l1_lambda = None
 
 
         fo.write("_".join([model, task, role_scheme, "gen2"]) + "\t" + str(best_l1_lambda) + "\t" + str(best_acc) + "\n")

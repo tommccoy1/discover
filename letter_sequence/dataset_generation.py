@@ -27,6 +27,7 @@ parser.add_argument("--withheld_abc", help="comma-separated list of withheld let
 parser.add_argument("--withheld_ltr_valid", help="comma-separated list of withheld letter/position pairs for gen validation; each pair should be letter-hyphen-position. E.g., A-1,C-3 means to withhold A in position 1 and C in position 3", type=str, default="")
 parser.add_argument("--withheld_rtl_valid", help="comma-separated list of withheld letter/position pairs for gen validation where positions count from right to left; each pair should be letter-hyphen-position. E.g., A-1,C-3 means to withhold A in position 2nd-from-right and C in position 4th-from-right", type=str, default="")
 parser.add_argument("--withheld_abc_valid", help="comma-separated list of withheld letter/position pairs for gen validation where positions count from first to last in alphabetical order; each pair should be letter-hyphen-position. E.g., M-1,T-3 means to withhold M in position 2nd in alphabetical order and T in position 4th in alphabetical order", type=str, default="")
+parser.add_argument("--withheld_prev", help="prefix of previously-generated data that should be withheld", type=str, default=None)
 parser.add_argument("--prefix", help="prefix of file to save the sequences to", type=str, default=None)
 parser.add_argument("--task", help="task", type=str, default=None)
 parser.add_argument("--random_seed", help="random seed", type=int, default=12345)
@@ -150,6 +151,26 @@ def count_doubly_ood(seq):
 # Example generation
 ####################################################################
 
+
+seen_examples = {}
+if args.withheld_prev is not None:
+    for suffix in [".train", ".valid", ".test"]:
+
+        fi = open(args.data_dir + args.withheld_prev + suffix, "r")
+
+        first = True
+        for line in fi:
+            if first:
+                first = False
+                continue
+            else:
+                seq = tuple(line.strip().split("\t")[0].split())
+                seen_examples[seq] = 1
+
+        fi.close()
+
+
+
 alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # Creates a list of num_examples_needed examples
@@ -159,10 +180,9 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # If ood is False, all examples must be in-distribution
 # Else, all examples must be out-of-distribution
 # All examples must be unique
-def generate_examples(min_seq_length, max_seq_length, num_examples_needed, doubly_ood=False, number_ood=0, gen_valid=False):
+def generate_examples(min_seq_length, max_seq_length, num_examples_needed, doubly_ood=False, number_ood=0, gen_valid=False, dict_examples={}):
 
     list_examples = []
-    dict_examples = {}
 
     num_examples = 0
     while num_examples < num_examples_needed:
@@ -191,16 +211,12 @@ def generate_examples(min_seq_length, max_seq_length, num_examples_needed, doubl
                 dict_examples[seq] = 1
                 num_examples += 1
 
-    return list_examples
+    return list_examples, dict_examples
 
 
 # Given a sequence, modify n_ood of its
 # elements to make them out-of-distribution
 def make_ood(seq, n_ood):
-
-    positions_to_withhold = list(range(len(seq)))
-    shuffle(positions_to_withhold)
-    positions_to_withhold = positions_to_withhold[:n_ood]
 
     new_seq = seq[:]
 
@@ -208,16 +224,32 @@ def make_ood(seq, n_ood):
     # the call is set up such that left-to-right whithholding
     # automatically takes care of bidirectional withholding too
     if len(withhold_ltr_dict) != 0:
+       
+        positions_to_withhold = list(withhold_ltr_dict.keys())
+        shuffle(positions_to_withhold)
+        positions_to_withhold = positions_to_withhold[:n_ood]
+
+
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_ltr_dict[position_to_withhold])
 
     elif len(withhold_rtl_dict) != 0:
+        
+        positions_to_withhold = list(withhold_rtl_dict.keys())
+        shuffle(positions_to_withhold)
+        positions_to_withhold = positions_to_withhold[:n_ood]
+
         new_seq = new_seq[::-1]
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_rtl_dict[position_to_withhold])
         new_seq = new_seq[::-1]
 
     elif len(withhold_abc_dict) != 0:
+
+        positions_to_withhold = list(withhold_abc_dict.keys())
+        shuffle(positions_to_withhold)
+        positions_to_withhold = positions_to_withhold[:n_ood]
+
         new_seq = sorted(new_seq)
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_abc_dict[position_to_withhold])
@@ -230,26 +262,37 @@ def make_ood(seq, n_ood):
 # elements to make them out-of-distribution
 def make_ood_valid(seq, n_ood):
 
-    positions_to_withhold = list(range(len(seq)))
-    shuffle(positions_to_withhold)
-    positions_to_withhold = positions_to_withhold[:n_ood]
-
     new_seq = seq[:]
 
     # If we're doing bidirectional withholding, we assume that
     # the call is set up such that left-to-right whithholding
     # automatically takes care of bidirectional withholding too
     if len(withhold_ltr_valid_dict) != 0:
+
+        positions_to_withhold = list(withhold_ltr_valid_dict.keys())
+        shuffle(positions_to_withhold)
+        positions_to_withhold = positions_to_withhold[:n_ood]
+
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_ltr_valid_dict[position_to_withhold])
 
     elif len(withhold_rtl_valid_dict) != 0:
+
+        positions_to_withhold = list(withhold_rtl_valid_dict.keys())
+        shuffle(positions_to_withhold)
+        positions_to_withhold = positions_to_withhold[:n_ood]
+
         new_seq = new_seq[::-1]
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_rtl_valid_dict[position_to_withhold])
         new_seq = new_seq[::-1]
 
     elif len(withhold_abc_valid_dict) != 0:
+
+        positions_to_withhold = list(withhold_abc_valid_dict.keys())
+        shuffle(positions_to_withhold)
+        positions_to_withhold = positions_to_withhold[:n_ood]
+
         new_seq = sorted(new_seq)
         for position_to_withhold in positions_to_withhold:
             new_seq[position_to_withhold] = random.choice(withhold_abc_valid_dict[position_to_withhold])
@@ -284,7 +327,7 @@ def pairs_to_file(pairs, fo):
 # We generate the train, validation, and test examples all at once like
 # this so that there won't be any differences in length distribution
 # across the three sets
-iid_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_train+args.n_valid+args.n_test, number_ood=0)
+iid_examples, seen_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_train+args.n_valid+args.n_test, number_ood=0, dict_examples=seen_examples)
 shuffle(iid_examples)
 train_set = iid_examples[:args.n_train]
 valid_set = iid_examples[args.n_train:args.n_train + args.n_valid]
@@ -301,20 +344,23 @@ if args.n_test > 0:
 
 # Create generalization sets
 if args.n_gen > 0:
-    for number_ood in range(1,args.max_seq_length-1):
+    #for number_ood in range(1,args.max_seq_length-1):
+    for number_ood in range(1,5):
 
         if args.withheld_ltr != "" and args.withheld_rtl != "":
-            ood_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=True, number_ood=number_ood)
+            ood_examples, seen_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=True, number_ood=number_ood, dict_examples=seen_examples)
         else:
-            ood_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=False, number_ood=number_ood)
+            ood_examples, seen_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=False, number_ood=number_ood, dict_examples=seen_examples)
         gen_set = ood_examples
         
         pairs_to_file(gen_set, args.data_dir + args.prefix + ".gen" + str(number_ood))
 
+    for number_ood in range(1,3):
+
         if args.withheld_ltr != "" and args.withheld_rtl != "":
-            ood_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=True, number_ood=number_ood, gen_valid=True)
+            ood_examples, seen_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=True, number_ood=number_ood, gen_valid=True, dict_examples=seen_examples)
         else:
-            ood_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=False, number_ood=number_ood, gen_valid=True)
+            ood_examples, seen_examples = generate_examples(args.min_seq_length, args.max_seq_length, args.n_gen, doubly_ood=False, number_ood=number_ood, gen_valid=True, dict_examples=seen_examples)
         gen_set = ood_examples
         
         pairs_to_file(gen_set, args.data_dir + args.prefix + ".gen" + str(number_ood) + "_valid")

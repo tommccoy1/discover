@@ -3,7 +3,6 @@ import os
 import logging
 import json
 import numpy as np
-from sklearn.decomposition import PCA
 
 os.environ['HF_HOME'] = '.transformers/'
 

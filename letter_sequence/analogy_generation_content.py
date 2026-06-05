@@ -26,6 +26,7 @@ parser.add_argument("--role_scheme", help="task", type=str, default=None)
 parser.add_argument("--random_seed", help="random seed", type=int, default=None)
 parser.add_argument("--data_dir", help="directory for saving data", type=str, default="data/")
 parser.add_argument("--same_length", help="for BOW or Tree analogies, whether all sequences should be the same length (for bidirectional, they have to be; for LTR and RTL, they have to not be; so this argument is not used in those cases). If false, they must be different lengths.", action='store_true')
+parser.add_argument("--withheld_prev_list", help="list of prefixes of previously-generated data that should be withheld", type=str, default=None)
 args = parser.parse_args()
 
 if args.random_seed is None:
@@ -50,10 +51,9 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # All examples must be unique
 # The argument repeats_allowed governs whether
 # letters can be repeated within a sequence
-def generate_examples(min_seq_length, max_seq_length, num_examples_needed, repeats_allowed=True):
+def generate_examples(min_seq_length, max_seq_length, num_examples_needed, repeats_allowed=True, dict_examples={}):
 
     list_examples = []
-    dict_examples = {}
 
     num_examples = 0
     while num_examples < num_examples_needed:
@@ -84,97 +84,123 @@ alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 # Left-to-right analogies. Must involve 2 different sequence lengths
-def ltr_analogy_from_example(example):
+def ltr_analogy_from_example(example, dict_examples={}):
     seq1 = list(example)
     seq_length = len(seq1)
 
-    diff_seq_found = False
-    while not diff_seq_found:
-        new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
-        seq3 = list(np.random.randint(26,size=new_length))
-        seq3 = [alphabet[x] for x in seq3]
+    three_new_found = False
+    while not three_new_found:
 
-        index = random.choice(list(range(len(seq1))))
+        diff_seq_found = False
+        while not diff_seq_found:
+            new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
+            seq3 = list(np.random.randint(26,size=new_length))
+            seq3 = [alphabet[x] for x in seq3]
 
-        if new_length != seq_length and index < len(seq3):
-            seq3[index] = seq1[index]
-            diff_seq_found = True
+            index = random.choice(list(range(len(seq1))))
 
-    replacement_found = False
-    while not replacement_found:
-        replacement = random.choice(list(alphabet))
-        if replacement != seq3[index]:
-            replacement_found = True
+            if new_length != seq_length and index < len(seq3):
+                seq3[index] = seq1[index]
+                diff_seq_found = True
 
-    seq2 = seq1[:]
-    seq2[index] = replacement
+        replacement_found = False
+        while not replacement_found:
+            replacement = random.choice(list(alphabet))
+            if replacement != seq3[index]:
+                replacement_found = True
 
-    seq4 = seq3[:]
-    seq4[index] = replacement
+        seq2 = seq1[:]
+        seq2[index] = replacement
+
+        seq4 = seq3[:]
+        seq4[index] = replacement
+
+        three_new_found = True
+        for potential_seq in [seq2, seq3, seq4]:
+            if tuple(potential_seq) in dict_examples:
+                three_new_found = False
 
     return [[seq1, seq2, seq3, seq4], [index, index, index, index]]
 
 
 # Right-to-left analogies. Must involve 2 different sequence lengths
-def rtl_analogy_from_example(example):
+def rtl_analogy_from_example(example, dict_examples={}):
     seq1 = list(example)
     seq_length = len(seq1)
 
-    diff_seq_found = False
-    while not diff_seq_found:
-        new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
-        seq3 = list(np.random.randint(26,size=new_length))
-        seq3 = [alphabet[x] for x in seq3]
+    three_new_found = False
+    while not three_new_found:
 
-        index = random.choice(list(range(len(seq1))))
-        index_rev = -1*(index+1)
+        diff_seq_found = False
+        while not diff_seq_found:
+            new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
+            seq3 = list(np.random.randint(26,size=new_length))
+            seq3 = [alphabet[x] for x in seq3]
 
-        if new_length != seq_length and index < len(seq3):
-            seq3[index_rev] = seq1[index_rev]
-            diff_seq_found = True
+            index = random.choice(list(range(len(seq1))))
+            index_rev = -1*(index+1)
 
-    replacement_found = False
-    while not replacement_found:
-        replacement = random.choice(list(alphabet))
-        if replacement != seq3[index_rev]:
-            replacement_found = True
+            if new_length != seq_length and index < len(seq3):
+                seq3[index_rev] = seq1[index_rev]
+                diff_seq_found = True
 
-    seq2 = seq1[:]
-    seq2[index_rev] = replacement
+        replacement_found = False
+        while not replacement_found:
+            replacement = random.choice(list(alphabet))
+            if replacement != seq3[index_rev]:
+                replacement_found = True
 
-    seq4 = seq3[:]
-    seq4[index_rev] = replacement
+        seq2 = seq1[:]
+        seq2[index_rev] = replacement
+
+        seq4 = seq3[:]
+        seq4[index_rev] = replacement
+
+        three_new_found = True
+        for potential_seq in [seq2, seq3, seq4]:
+            if tuple(potential_seq) in dict_examples:
+                three_new_found = False
+
 
     return [[seq1, seq2, seq3, seq4], [len(seq1) + index_rev, len(seq1) + index_rev, len(seq3) + index_rev, len(seq3) + index_rev]]
 
 
 # Bidirectional analogies. Must involve a uniform sequence length
-def bidirectional_analogy_from_example(example):
+def bidirectional_analogy_from_example(example, dict_examples={}):
     seq1 = list(example)
     seq_length = len(seq1)
 
-    diff_seq_found = False
-    while not diff_seq_found:
-        seq3 = list(np.random.randint(26,size=seq_length))
-        seq3 = [alphabet[x] for x in seq3]
+    three_new_found = False
+    while not three_new_found:
 
-        index = random.choice(list(range(len(seq1))))
-        seq3[index] = seq1[index]
+        diff_seq_found = False
+        while not diff_seq_found:
+            seq3 = list(np.random.randint(26,size=seq_length))
+            seq3 = [alphabet[x] for x in seq3]
 
-        if seq3 != seq1:
-            diff_seq_found = True
+            index = random.choice(list(range(len(seq1))))
+            seq3[index] = seq1[index]
 
-    replacement_found = False
-    while not replacement_found:
-        replacement = random.choice(list(alphabet))
-        if replacement != seq3[index]:
-            replacement_found = True
+            if seq3 != seq1:
+                diff_seq_found = True
 
-    seq2 = seq1[:]
-    seq2[index] = replacement
+        replacement_found = False
+        while not replacement_found:
+            replacement = random.choice(list(alphabet))
+            if replacement != seq3[index]:
+                replacement_found = True
 
-    seq4 = seq3[:]
-    seq4[index] = replacement
+        seq2 = seq1[:]
+        seq2[index] = replacement
+
+        seq4 = seq3[:]
+        seq4[index] = replacement
+
+        three_new_found = True
+        for potential_seq in [seq2, seq3, seq4]:
+            if tuple(potential_seq) in dict_examples:
+                three_new_found = False
+
 
     return [[seq1, seq2, seq3, seq4], [index, index, index, index]]
 
@@ -194,94 +220,248 @@ def letters_after(letter):
 
 # ABC order analogies. All elements in each sequence must be unique within that sequence.
 # The positions of the swapped-out digits must be different in all 4 sequences.
-def abc_analogy_from_example(example):
+def abc_analogy_from_example(example, dict_examples={}):
     seq1 = list(example)
     seq_length = len(seq1)
 
     sorted_seq1 = sorted(seq1)
 
-    found = False
-    attempts = 0
-    while not found:
-        attempts += 1
-        if attempts > 1000:
+    three_new_found = False
+    outer_attempts = 0
+    while not three_new_found:
+
+        outer_attempts += 1
+        if outer_attempts > 1000:
             return None
-        
-        index_to_replace = random.choice(list(range(len(sorted_seq1))))
-        elt_to_replace = sorted_seq1[index_to_replace]
 
-        if index_to_replace == 0:
-            after_preceding_list = list(alphabet)
-        else:
-            preceding_elt = sorted_seq1[index_to_replace-1]
-            after_preceding_list = letters_after(preceding_elt)
+        found = False
+        attempts = 0
+        while not found:
+            attempts += 1
+            if attempts > 1000:
+                return None
+            
+            index_to_replace = random.choice(list(range(len(sorted_seq1))))
+            elt_to_replace = sorted_seq1[index_to_replace]
 
-        if index_to_replace == len(sorted_seq1) - 1:
-            before_following_list = list(alphabet)
-        else:
-            following_elt = sorted_seq1[index_to_replace+1]
-            before_following_list = letters_before(following_elt)
+            if index_to_replace == 0:
+                after_preceding_list = list(alphabet)
+            else:
+                preceding_elt = sorted_seq1[index_to_replace-1]
+                after_preceding_list = letters_after(preceding_elt)
 
-        allowed_replacements = []
-        for elt in after_preceding_list:
-            if elt != elt_to_replace and elt in before_following_list:
-                allowed_replacements.append(elt)
+            if index_to_replace == len(sorted_seq1) - 1:
+                before_following_list = list(alphabet)
+            else:
+                following_elt = sorted_seq1[index_to_replace+1]
+                before_following_list = letters_before(following_elt)
 
-
-        if len(allowed_replacements) == 0:
-            continue
-        else:
-            replacement = random.choice(allowed_replacements)
-
-
-        preceding_original = letters_before(elt_to_replace)
-        preceding_replacement = letters_before(replacement)
-
-        following_original = letters_after(elt_to_replace)
-        following_replacement = letters_after(replacement)
-
-        preceding_options = []
-        for elt in preceding_original:
-            if elt in preceding_replacement and elt not in sorted_seq1:
-                preceding_options.append(elt)
-
-        following_options = []
-        for elt in following_original:
-            if elt in following_replacement and elt not in sorted_seq1:
-                following_options.append(elt)
-
-        if len(preceding_options) < index_to_replace:
-            continue
-        if len(following_options) < len(sorted_seq1) - index_to_replace - 1:
-            continue
-
-        random.shuffle(preceding_options)
-        random.shuffle(following_options)
-
-        prefix = preceding_options[:index_to_replace]
-        suffix = following_options[:len(sorted_seq1) - index_to_replace - 1]
-
-        seq2 = sorted_seq1[:]
-        seq2[index_to_replace] = replacement
-        seq3 = prefix + [elt_to_replace] + suffix
-        seq4 = prefix + [replacement] + suffix
+            allowed_replacements = []
+            for elt in after_preceding_list:
+                if elt != elt_to_replace and elt in before_following_list:
+                    allowed_replacements.append(elt)
 
 
-        random.shuffle(seq2)
-        seq2_suffled_satisfactorily = False
+            if len(allowed_replacements) == 0:
+                continue
+            else:
+                replacement = random.choice(allowed_replacements)
 
-        while not seq2_suffled_satisfactorily:
+
+            preceding_original = letters_before(elt_to_replace)
+            preceding_replacement = letters_before(replacement)
+
+            following_original = letters_after(elt_to_replace)
+            following_replacement = letters_after(replacement)
+
+            preceding_options = []
+            for elt in preceding_original:
+                if elt in preceding_replacement and elt not in sorted_seq1:
+                    preceding_options.append(elt)
+
+            following_options = []
+            for elt in following_original:
+                if elt in following_replacement and elt not in sorted_seq1:
+                    following_options.append(elt)
+
+            if len(preceding_options) < index_to_replace:
+                continue
+            if len(following_options) < len(sorted_seq1) - index_to_replace - 1:
+                continue
+
+            random.shuffle(preceding_options)
+            random.shuffle(following_options)
+
+            prefix = preceding_options[:index_to_replace]
+            suffix = following_options[:len(sorted_seq1) - index_to_replace - 1]
+
+            seq2 = sorted_seq1[:]
+            seq2[index_to_replace] = replacement
+            seq3 = prefix + [elt_to_replace] + suffix
+            seq4 = prefix + [replacement] + suffix
+
+
+            random.shuffle(seq2)
+            seq2_suffled_satisfactorily = False
+
+            while not seq2_suffled_satisfactorily:
+                random.shuffle(seq2)
+
+                overlap = 0
+                for elt1, elt2 in zip(seq1, seq2):
+                    if elt1 == elt2:
+                        overlap += 1
+                if overlap == 0:
+                    seq2_suffled_satisfactorily = True
+
+            random.shuffle(seq3)
+            random.shuffle(seq4)
+
+            seq4_shuffled_satisfactorily = False
+            while not seq4_shuffled_satisfactorily:
+                random.shuffle(seq4)
+
+                overlap = 0
+                for elt1, elt2 in zip(seq1, seq4):
+                    if elt1 == elt2:
+                        overlap += 1
+
+                for elt1, elt2 in zip(seq3, seq4):
+                    if elt1 == elt2:
+                        overlap += 1
+
+                for elt1, elt2 in zip(seq2, seq4):
+                    if elt1 == elt2:
+                        overlap += 1
+
+                if overlap == 0:
+                    seq4_shuffled_satisfactorily = True
+
+            found = True
+
+            for index, elt in enumerate(seq1):
+                if elt not in seq2:
+                    ind1 = index
+
+            for index, elt in enumerate(seq2):
+                if elt not in seq1:
+                    ind2 = index
+
+            for index, elt in enumerate(seq3):
+                if elt not in seq4:
+                    ind3 = index
+
+            for index, elt in enumerate(seq4):
+                if elt not in seq3:
+                    ind4 = index
+
+
+        three_new_found = True
+        for potential_seq in [seq2, seq3, seq4]:
+            if tuple(potential_seq) in dict_examples:
+                three_new_found = False
+
+
+    return [[seq1, seq2, seq3, seq4], [ind1, ind2, ind3, ind4]]
+
+
+
+
+# Bag-of-words analogies. All elements in each sequence must be unique within that sequence.
+# The positions of the swapped-out digits must be different in all 4 sequences.
+# It cannot be a valid ABC analogy.
+def bow_analogy_from_example(example, dict_examples={}):
+    seq1 = list(example)
+    seq_length = len(seq1)
+
+    three_new_found = False
+    outer_attempts = 0
+    while not three_new_found:
+
+        outer_attempts += 1
+        if outer_attempts > 1000:
+            return None
+
+        diff_seq_found = False
+        attempts = 0
+        while not diff_seq_found:
+            attempts += 1
+            if attempts > 1000:
+                return None
+            
+            if args.same_length:
+                new_length = seq_length
+            else:
+                new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
+                if new_length == seq_length:
+                    continue
+
+            seq3 = list(np.random.randint(26,size=seq_length))
+            seq3 = [alphabet[x] for x in seq3]
+
+            if seq3 != seq1 and seq1[0] not in seq3 and len(list(set(seq1 + seq3))) == len(seq1 + seq3):
+                seq3[0] = seq1[0]
+                diff_seq_found = True
+
+        # Choose a single token to replace the token that the 2 sequences share.
+        # This token must not be in either sequence.
+        replacement_found = False
+        attempts = 0
+        while not replacement_found:
+            attempts += 1
+            if attempts > 1000:
+                return None
+
+            replacement = random.choice(list(alphabet))
+            if replacement != seq3[0] and replacement not in seq1 and replacement not in seq3:
+
+                # Ensure it's not a valid ABC analogy
+                count_diffs = 0
+                sorted_seq1 = sorted(seq1)
+                temp_seq2 = seq1[:]
+                temp_seq2[0] = replacement
+                sorted_seq2 = sorted(temp_seq2)
+                for elt1, elt2 in zip(sorted_seq1, sorted_seq2):
+                    if elt1 != elt2:
+                        count_diffs += 1
+
+                if count_diffs > 1:
+                    replacement_found = True
+
+        seq2 = seq1[:]
+        seq2[0] = replacement
+
+        seq4 = seq3[:]
+        seq4[0] = replacement
+
+        random.shuffle(seq1)
+
+        seq3_suffled_satisfactorily = False
+        while not seq3_suffled_satisfactorily:
+            random.shuffle(seq3)
+
+            overlap = 0
+            for elt1, elt2 in zip(seq1, seq3):
+                if elt1 == elt2:
+                    overlap += 1
+            if overlap == 0:
+                seq3_suffled_satisfactorily = True
+
+        seq2_shuffled_satisfactorily = False
+        while not seq2_shuffled_satisfactorily:
             random.shuffle(seq2)
 
             overlap = 0
             for elt1, elt2 in zip(seq1, seq2):
                 if elt1 == elt2:
                     overlap += 1
-            if overlap == 0:
-                seq2_suffled_satisfactorily = True
 
-        random.shuffle(seq3)
-        random.shuffle(seq4)
+            for elt1, elt2 in zip(seq3, seq2):
+                if elt1 == elt2:
+                    overlap += 1
+
+            if overlap == 0:
+                seq2_shuffled_satisfactorily = True
 
         seq4_shuffled_satisfactorily = False
         while not seq4_shuffled_satisfactorily:
@@ -303,7 +483,6 @@ def abc_analogy_from_example(example):
             if overlap == 0:
                 seq4_shuffled_satisfactorily = True
 
-        found = True
 
         for index, elt in enumerate(seq1):
             if elt not in seq2:
@@ -321,135 +500,11 @@ def abc_analogy_from_example(example):
             if elt not in seq3:
                 ind4 = index
 
-    return [[seq1, seq2, seq3, seq4], [ind1, ind2, ind3, ind4]]
+        three_new_found = True
+        for potential_seq in [seq2, seq3, seq4]:
+            if tuple(potential_seq) in dict_examples:
+                three_new_found = False
 
-
-
-
-# Bag-of-words analogies. All elements in each sequence must be unique within that sequence.
-# The positions of the swapped-out digits must be different in all 4 sequences.
-# It cannot be a valid ABC analogy.
-def bow_analogy_from_example(example):
-    seq1 = list(example)
-    seq_length = len(seq1)
-
-    diff_seq_found = False
-    attempts = 0
-    while not diff_seq_found:
-        attempts += 1
-        if attempts > 1000:
-            return None
-        
-        if args.same_length:
-            new_length = seq_length
-        else:
-            new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
-            if new_length == seq_length:
-                continue
-
-        seq3 = list(np.random.randint(26,size=seq_length))
-        seq3 = [alphabet[x] for x in seq3]
-
-        if seq3 != seq1 and seq1[0] not in seq3 and len(list(set(seq1 + seq3))) == len(seq1 + seq3):
-            seq3[0] = seq1[0]
-            diff_seq_found = True
-
-    # Choose a single token to replace the token that the 2 sequences share.
-    # This token must not be in either sequence.
-    replacement_found = False
-    attempts = 0
-    while not replacement_found:
-        attempts += 1
-        if attempts > 1000:
-            return None
-
-        replacement = random.choice(list(alphabet))
-        if replacement != seq3[0] and replacement not in seq1 and replacement not in seq3:
-
-            # Ensure it's not a valid ABC analogy
-            count_diffs = 0
-            sorted_seq1 = sorted(seq1)
-            temp_seq2 = seq1[:]
-            temp_seq2[0] = replacement
-            sorted_seq2 = sorted(temp_seq2)
-            for elt1, elt2 in zip(sorted_seq1, sorted_seq2):
-                if elt1 != elt2:
-                    count_diffs += 1
-
-            if count_diffs > 1:
-                replacement_found = True
-
-    seq2 = seq1[:]
-    seq2[0] = replacement
-
-    seq4 = seq3[:]
-    seq4[0] = replacement
-
-    random.shuffle(seq1)
-
-    seq3_suffled_satisfactorily = False
-    while not seq3_suffled_satisfactorily:
-        random.shuffle(seq3)
-
-        overlap = 0
-        for elt1, elt2 in zip(seq1, seq3):
-            if elt1 == elt2:
-                overlap += 1
-        if overlap == 0:
-            seq3_suffled_satisfactorily = True
-
-    seq2_shuffled_satisfactorily = False
-    while not seq2_shuffled_satisfactorily:
-        random.shuffle(seq2)
-
-        overlap = 0
-        for elt1, elt2 in zip(seq1, seq2):
-            if elt1 == elt2:
-                overlap += 1
-
-        for elt1, elt2 in zip(seq3, seq2):
-            if elt1 == elt2:
-                overlap += 1
-
-        if overlap == 0:
-            seq2_shuffled_satisfactorily = True
-
-    seq4_shuffled_satisfactorily = False
-    while not seq4_shuffled_satisfactorily:
-        random.shuffle(seq4)
-
-        overlap = 0
-        for elt1, elt2 in zip(seq1, seq4):
-            if elt1 == elt2:
-                overlap += 1
-
-        for elt1, elt2 in zip(seq3, seq4):
-            if elt1 == elt2:
-                overlap += 1
-
-        for elt1, elt2 in zip(seq2, seq4):
-            if elt1 == elt2:
-                overlap += 1
-
-        if overlap == 0:
-            seq4_shuffled_satisfactorily = True
-
-
-    for index, elt in enumerate(seq1):
-        if elt not in seq2:
-            ind1 = index
-
-    for index, elt in enumerate(seq2):
-        if elt not in seq1:
-            ind2 = index
-
-    for index, elt in enumerate(seq3):
-        if elt not in seq4:
-            ind3 = index
-
-    for index, elt in enumerate(seq4):
-        if elt not in seq3:
-            ind4 = index
 
     return [[seq1, seq2, seq3, seq4], [ind1, ind2, ind3, ind4]]
 
@@ -593,71 +648,85 @@ def create_tree_roles(max_based=False, merge_left=False):
 # Tree analogies. The swapped digits must have the same tree role but
 # differ in their left-to-right role and right-to-left role
 seq2treeroles = create_tree_roles()
-def tree_analogy_from_example(example):
+def tree_analogy_from_example(example, dict_examples={}):
     seq1 = list(example)
     _, seq1_roles = seq2treeroles(seq1, None, None)
     seq_length = len(seq1)
 
-    diff_seq_found = False
-    attempts = 0
-    while not diff_seq_found:
-        attempts += 1
-        if attempts >= 1000:
+    three_new_found = False
+    outer_attempts = 0
+    while not three_new_found:
+
+        outer_attempts += 1
+        if outer_attempts > 1000:
             return None
 
-        if args.same_length:
-            new_length = seq_length
-        else:
-            new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
+        diff_seq_found = False
+        attempts = 0
+        while not diff_seq_found:
+            attempts += 1
+            if attempts >= 1000:
+                return None
 
-        seq3 = list(np.random.randint(26,size=seq_length))
-        seq3 = [alphabet[x] for x in seq3]
+            if args.same_length:
+                new_length = seq_length
+            else:
+                new_length = random.choice(list(range(args.min_seq_length, args.max_seq_length)))
 
-        if new_length != seq_length or args.same_length:
-            _, seq3_roles = seq2treeroles(seq3, None, None)
+            seq3 = list(np.random.randint(26,size=seq_length))
+            seq3 = [alphabet[x] for x in seq3]
 
-            # Find the roles they have in common
-            overlap_roles = []
-            for role in seq1_roles:
-                if role in seq3_roles:
-                    if seq1_roles.index(role) != seq3_roles.index(role) and len(seq1_roles) - seq1_roles.index(role) != len(seq3_roles) - seq3_roles.index(role):
-                        overlap_roles.append(role)
+            if new_length != seq_length or args.same_length:
+                _, seq3_roles = seq2treeroles(seq3, None, None)
+
+                # Find the roles they have in common
+                overlap_roles = []
+                for role in seq1_roles:
+                    if role in seq3_roles:
+                        if seq1_roles.index(role) != seq3_roles.index(role) and len(seq1_roles) - seq1_roles.index(role) != len(seq3_roles) - seq3_roles.index(role):
+                            overlap_roles.append(role)
 
 
-            if overlap_roles == []:
-                continue
+                if overlap_roles == []:
+                    continue
 
-            replace_role = random.choice(overlap_roles)
+                replace_role = random.choice(overlap_roles)
 
-            ind_seq1 = seq1_roles.index(replace_role)
-            ind_seq3 = seq3_roles.index(replace_role)
+                ind_seq1 = seq1_roles.index(replace_role)
+                ind_seq3 = seq3_roles.index(replace_role)
 
-            seq3[ind_seq3] = seq1[ind_seq1]
+                seq3[ind_seq3] = seq1[ind_seq1]
 
-            seq3_roles_prev = seq3_roles[:]
-            _, seq3_roles = seq2treeroles(seq3, None, None)
+                seq3_roles_prev = seq3_roles[:]
+                _, seq3_roles = seq2treeroles(seq3, None, None)
 
-            if seq3_roles != seq3_roles_prev:
-                continue
+                if seq3_roles != seq3_roles_prev:
+                    continue
 
-            # Choose a single new letter to swap in
-            replacement_found = False
-            while not replacement_found:
-                replacement = random.choice(list(alphabet))
-                if replacement != seq3[ind_seq3]:
-                    replacement_found = True
+                # Choose a single new letter to swap in
+                replacement_found = False
+                while not replacement_found:
+                    replacement = random.choice(list(alphabet))
+                    if replacement != seq3[ind_seq3]:
+                        replacement_found = True
 
-            seq2 = seq1[:]
-            seq2[ind_seq1] = replacement
+                seq2 = seq1[:]
+                seq2[ind_seq1] = replacement
 
-            seq4 = seq3[:]
-            seq4[ind_seq3] = replacement
+                seq4 = seq3[:]
+                seq4[ind_seq3] = replacement
 
-            _, seq2_roles = seq2treeroles(seq2, None, None)
-            _, seq4_roles = seq2treeroles(seq4, None, None)
+                _, seq2_roles = seq2treeroles(seq2, None, None)
+                _, seq4_roles = seq2treeroles(seq4, None, None)
 
-            if seq2_roles == seq1_roles and seq4_roles == seq3_roles:
-                diff_seq_found = True
+                if seq2_roles == seq1_roles and seq4_roles == seq3_roles:
+                    diff_seq_found = True
+
+        three_new_found = True
+        for potential_seq in [seq2, seq3, seq4]:
+            if tuple(potential_seq) in dict_examples:
+                three_new_found = False
+
 
     return [[seq1, seq2, seq3, seq4], [ind_seq1, ind_seq1, ind_seq3, ind_seq3]]
 
@@ -672,40 +741,63 @@ def tree_analogy_from_example(example):
 # Generate the analogies
 ####################################################################
 
+
+seen_examples = {}
+if args.withheld_prev_list is not None:
+
+    for withheld_prev in args.withheld_prev_list.split(","):
+
+        for suffix in [".train", ".valid", ".test"]:
+
+            fi = open(args.data_dir + withheld_prev + suffix, "r")
+
+            first = True
+            for line in fi:
+                if first:
+                    first = False
+                    continue
+                else:
+                    seq = tuple(line.strip().split("\t")[0].split())
+                    seen_examples[seq] = 1
+
+            fi.close()
+
+
+
 analogies = []
 
 if args.role_scheme == "ltr":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
-        analogies.append(ltr_analogy_from_example(seq1))
+        analogies.append(ltr_analogy_from_example(seq1, dict_examples=seen_examples))
 elif args.role_scheme == "rtl":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
-        analogies.append(rtl_analogy_from_example(seq1))
+        analogies.append(rtl_analogy_from_example(seq1, dict_examples=seen_examples))
 elif args.role_scheme == "bi":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
-        analogies.append(bidirectional_analogy_from_example(seq1))
+        analogies.append(bidirectional_analogy_from_example(seq1, dict_examples=seen_examples))
 elif args.role_scheme == "bow":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False, dict_examples=seen_examples)
     for seq1 in seq1s:
-        new_analogy = bow_analogy_from_example(seq1)
+        new_analogy = bow_analogy_from_example(seq1, dict_examples=seen_examples)
         if new_analogy is not None:
             analogies.append(new_analogy)
             if len(analogies) == args.n:
                 break
 elif args.role_scheme == "tree":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, dict_examples=seen_examples)
     for seq1 in seq1s:
-        new_analogy = tree_analogy_from_example(seq1)
+        new_analogy = tree_analogy_from_example(seq1, dict_examples=seen_examples)
         if new_analogy is not None:
             analogies.append(new_analogy)
             if len(analogies) == args.n:
                 break
 elif args.role_scheme == "abc":
-    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False)
+    seq1s = generate_examples(args.min_seq_length, args.max_seq_length, 100*args.n, repeats_allowed=False, dict_examples=seen_examples)
     for seq1 in seq1s:
-        new_analogy = abc_analogy_from_example(seq1)
+        new_analogy = abc_analogy_from_example(seq1, dict_examples=seen_examples)
         if new_analogy is not None:
             analogies.append(new_analogy)
             if len(analogies) == args.n:
