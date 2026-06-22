@@ -108,10 +108,10 @@ discover_parser.add_argument("--input_sos", help="add an SOS token at the start 
 discover_parser.add_argument("--no_eos", help="don't append the EOS token to target sequences", action='store_true')
 discover_parser.add_argument("--get_padding_loss", help="backpropagate loss for padding tokens", action='store_true')
 discover_parser.add_argument("--task_type", help="type of task (seq2seq, encoding, encoding_seq)", type=str, default=None)
-discover_parser.add_argument("--l1_lambda_fillers", help="L1 lambda for filler embeddings", type=float, default=None)
-discover_parser.add_argument("--l1_lambda_roles", help="L1 lambda for role embeddings", type=float, default=None)
-discover_parser.add_argument("--l1_lambda_fillers_ens", help="L1 lambda for filler embeddings (ensemble)", type=float, default=None)
-discover_parser.add_argument("--l1_lambda_roles_ens", help="L1 lambda for role embeddings (ensemble)", type=float, default=None)
+discover_parser.add_argument("--l21_lambda_fillers", help="L1 lambda for filler embeddings", type=float, default=None)
+discover_parser.add_argument("--l21_lambda_roles", help="L1 lambda for role embeddings", type=float, default=None)
+discover_parser.add_argument("--l21_lambda_fillers_ens", help="L1 lambda for filler embeddings (ensemble)", type=float, default=None)
+discover_parser.add_argument("--l21_lambda_roles_ens", help="L1 lambda for role embeddings (ensemble)", type=float, default=None)
 discover_parser.add_argument("--discover_dataset_prefix", help="dataset prefix", type=str, default="sentences")
 
 # Evaluations to run after doing DISCOVER

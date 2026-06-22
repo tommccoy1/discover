@@ -29,7 +29,7 @@ else:
 ####################################################################
 
 class Seq2Seq(nn.Module):
-    def __init__(self, architecture=None, vocab_size=None, n_roles=None, hidden_size=None, emb_size=None, role_emb_size=None, n_layers=1, dropout=0.1, max_length=30, seq2roles=None, nonlinearity="ReLU", uniform_src_length=None, n_head=None, dim_feedforward=None, has_linear_layer=False, return_bindings=False, indices2tokens=None, tree_transformer=False, max_based_parsing=False, merge_left_parsing=False, 
+    def __init__(self, architecture=None, vocab_size=None, n_roles=None, n_pairs=None, hidden_size=None, emb_size=None, role_emb_size=None, n_layers=1, dropout=0.1, max_length=30, seq2roles=None, seq2pairs=None, nonlinearity="ReLU", uniform_src_length=None, n_head=None, dim_feedforward=None, has_linear_layer=False, return_bindings=False, indices2tokens=None, tree_transformer=False, max_based_parsing=False, merge_left_parsing=False, 
             decoder_architecture=None, decoder_vocab_size=None, decoder_n_roles=None, decoder_hidden_size=None, decoder_emb_size=None, decoder_role_emb_size=None, decoder_n_layers=None, decoder_dropout=None, decoder_max_length=None, decoder_seq2roles=None, decoder_nonlinearity=None, uniform_trg_length=None, decoder_n_head=None, decoder_dim_feedforward=None, no_eos=False, bottleneck=False, decoder_has_linear_layer=None, decoder_indices2tokens=None, decoder_tree_transformer=False, decoder_not_tree_transformer=False, decoder_max_based_parsing=False, decoder_merge_left_parsing=False, decoder_min_based_parsing=False, decoder_merge_right_parsing=False, encoding_is_seq=None,
             encoder=None, decoder=None, **kwargs):
         super(Seq2Seq, self).__init__()
@@ -98,6 +98,8 @@ class Seq2Seq(nn.Module):
                 self.encoder = EncoderTreeRNN(vocab_size=vocab_size, hidden_size=hidden_size, dropout=dropout, max_based_parsing=max_based_parsing, merge_left_parsing=merge_left_parsing, indices2tokens=indices2tokens)
             elif architecture == "TPR":
                 self.encoder = TensorProductEncoder(hidden_size=hidden_size, n_fillers=vocab_size, n_roles=n_roles, filler_dim=emb_size, role_dim=role_emb_size, seq2roles=seq2roles, has_linear_layer=has_linear_layer, return_bindings=return_bindings)
+            elif architecture == "AtomicPair":
+                self.encoder = AtomicPairEncoder(hidden_size=hidden_size, n_pairs=n_pairs, pair_dim=emb_size, has_linear_layer=has_linear_layer, seq2pairs=seq2pairs)
             else:
                 raise RuntimeError("Unknown encoder architecture: " + architecture)
 
@@ -1302,6 +1304,72 @@ class TensorProductDecoder(nn.Module):
 
         dists = F.log_softmax(dists, dim=2)
         return dists
+
+
+
+
+
+
+
+# Tensor Product Encoder
+class AtomicPairEncoder(nn.Module):
+    def __init__(self, hidden_size=None, n_pairs=None, pair_dim=None, has_linear_layer=True, seq2pairs=None): 
+        super(AtomicPairEncoder, self).__init__()
+
+        self.hidden_size = hidden_size
+
+        # Vocab size for the pairs
+        self.n_pairs = n_pairs
+
+        # Embedding size for pairs
+        self.pair_dim = pair_dim
+
+        # Embeddings for pairs
+        # The padding_idx means that the padding token, 0, will be embedded
+        # as a vector of all zeroes that get no gradient
+        self.pair_embedding = nn.Embedding(self.n_pairs, self.pair_dim, padding_idx=config.PAD_TOKEN)
+
+        # Function that takes in the batch and returns
+        # the pair ids for the sequences in the batch
+        self.seq2pairs = seq2pairs
+
+        # Final linear layer that takes in the sum of the pair embeddings
+        # and outputs an encoding of size self.hidden_size
+        self.has_linear_layer = has_linear_layer
+        if self.has_linear_layer:
+            self.output_layer = nn.Linear(self.pair_dim, self.hidden_size)
+
+
+    # Function for a forward pass through this layer. Takes a list of pairs 
+    # and returns a single vector encoding it.
+    def forward(self, batch):
+
+        # batch: dict with keys input_seq, target_seq, input_lengths, target_lengths
+        # input_seq is a list of shape = (batch_size, max_seq_length).
+        # input_seq is already padded with zeroes to deal with
+        #     variable sequence lengths within the batch
+        # input_seq is already formatted as numerical indices for the tokens
+        # input_lengths is the lengths of all the sequences pre-padding.
+        #     It is a list of length batch_size
+
+        pairs = self.seq2pairs.assign_pairs_batch(batch)
+        pairs = torch.LongTensor(pairs).to(device=device)
+
+        # Embed the pairs
+        pairs = self.pair_embedding(pairs)
+
+        hidden = torch.sum(pairs, dim=1).unsqueeze(0)
+
+        
+        # Pass the encoding through the final linear layer
+        if self.has_linear_layer:
+            hidden = self.output_layer(hidden)
+
+
+        # hidden is shape (1, batch_size, hidden_size)
+        # outputs is shape (seq_len, batch_size, hidden_size)
+        return None, hidden
+
 
 
 

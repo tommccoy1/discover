@@ -52,7 +52,7 @@ for model, layer_list, hidden_size in model_list:
             if role_scheme == "target":
                 filename = "decoder_" + model + "_" + layer + "_0.log"
             else:
-                filename = "tpe_ood_0.00001_" + model + "_" + layer + "_" + role_scheme + "_sentences_ood_split_0.log"
+                filename = "tpe_ood_0.001_" + model + "_" + layer + "_" + role_scheme + "_sentences_ood_split_0.log"
             
             if filename in os.listdir("logs/"):
                 fi = open("logs/" + filename, "r")

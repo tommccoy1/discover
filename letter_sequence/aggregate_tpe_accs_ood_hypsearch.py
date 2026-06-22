@@ -21,17 +21,17 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
         for top_index in range(5):
 
             best_acc = -1
-            best_l1_lambda = None
-            for index, l1_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]): 
+            best_l21_lambda = None
+            for index, l21_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]): 
                 
                 count_total += 1
 
                 model_name = "_".join([model, task, str(top_index)])
 
                 if model == "transformer":
-                    filename = "tpe_ood_l1" + l1_lambda + "_" + role_scheme + "_encoding_seq_" + model_name + "_0.log"
+                    filename = "tpe_ood_l21" + l21_lambda + "_" + role_scheme + "_encoding_seq_" + model_name + "_0.log"
                 else:
-                    filename = "tpe_ood_l1" + l1_lambda + "_" + role_scheme + "_encoding_" + model_name + "_0.log"
+                    filename = "tpe_ood_l21" + l21_lambda + "_" + role_scheme + "_encoding_" + model_name + "_0.log"
                 
                 if filename not in os.listdir("logs/"):
                     print(filename)
@@ -52,23 +52,23 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
                     count_seen += 1
 
         best_acc = -1
-        best_l1_lambda = None
+        best_l21_lambda = None
         any_short = False
-        for index, l1_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]):
+        for index, l21_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]):
             if len(accs_gen2[index]) == 5:
                 avg_acc = sum([float(elt) for elt in accs_gen2[index]])/len(accs_gen2[index])
                 if avg_acc > best_acc:
                     best_acc = avg_acc 
-                    best_l1_lambda = l1_lambda
+                    best_l21_lambda = l21_lambda
             else:
                 any_short = True
 
         if any_short:
             best_acc = -1
-            best_l1_lambda = None
+            best_l21_lambda = None
 
 
-        fo.write("_".join([model, task, role_scheme, "gen2"]) + "\t" + str(best_l1_lambda) + "\t" + str(best_acc) + "\n")
+        fo.write("_".join([model, task, role_scheme, "gen2"]) + "\t" + str(best_l21_lambda) + "\t" + str(best_acc) + "\n")
 
     fo.write("\n")
 
