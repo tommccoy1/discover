@@ -103,17 +103,31 @@ else:
 ####################################################################
 
 if args.role_scheme is not None:
-    seq2roles = RoleAssigner(args.role_scheme, uniform_seq_length=args.uniform_src_length, memoize=args.memoize, src_idx2token=src_idx2token, src_token2idx=src_token2idx, pad_src_left=args.pad_src_left)
+    if args.architecture == "AtomicPair":
+        seq2pairs = PairAssigner(args.role_scheme)
+        seq2pairs.update_for_dataset(train_set)
+        seq2pairs.update_for_dataset(valid_set)
+        seq2pairs.update_for_dataset(test_set) 
 
-    seq2roles.update_for_dataset(train_set)
-    seq2roles.update_for_dataset(valid_set)
-    seq2roles.update_for_dataset(test_set)
+        if gen_set is not None:
+            seq2pairs.update_for_dataset(gen_set) 
 
-    if gen_set is not None:
-        seq2roles.update_for_dataset(gen_set)
+        args.seq2pairs = seq2pairs
+        args.n_pairs = seq2pairs.pair_vocab_size
 
-    args.seq2roles = seq2roles
-    args.n_roles = seq2roles.role_vocab_size
+
+    else:
+        seq2roles = RoleAssigner(args.role_scheme, uniform_seq_length=args.uniform_src_length, memoize=args.memoize, src_idx2token=src_idx2token, src_token2idx=src_token2idx, pad_src_left=args.pad_src_left)
+
+        seq2roles.update_for_dataset(train_set)
+        seq2roles.update_for_dataset(valid_set)
+        seq2roles.update_for_dataset(test_set)
+
+        if gen_set is not None:
+            seq2roles.update_for_dataset(gen_set)
+
+        args.seq2roles = seq2roles
+        args.n_roles = seq2roles.role_vocab_size
 
 if args.decoder_role_scheme is not None:
     decoder_seq2roles = RoleAssigner(args.decoder_role_scheme, uniform_seq_length=args.uniform_trg_length, memoize=args.memoize, src_idx2token=src_idx2token, src_token2idx=src_token2idx, pad_src_left=args.pad_src_left)
@@ -200,6 +214,7 @@ if not args.no_train:
         args.indices2tokens = None
         args.decoder_indices2tokens = None
         args.seq2roles = None
+        args.seq2pairs = None
         args.decoder_seq2roles = None
         json.dump(vars(args), fo)
 

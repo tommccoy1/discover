@@ -84,7 +84,7 @@ cd letter_sequence/
 python aggregate_tpe_accs_ood_hypsearch.py
 ```
 
-2. Run DISCOVER
+3. Run DISCOVER
 ```
 python decompose_scriptwriter_ood.py 
 cd ..
@@ -138,6 +138,47 @@ source letter_sequence/analogies.sh
 cd letter_sequence/
 python aggregate_analogies.py
 ```
+
+
+### Whitebox models
+
+
+1. Train models
+```
+# Run this 10 times to get 10 reruns of each
+source letter_sequence/train_target_models_whitebox.sh
+
+# Collect the results; they will be in logs/aggregated_target_model_acc_whitebox.txt
+cd letter_sequence/
+python aggregate_target_model_accs_whitebox.py
+cd ..
+```
+
+
+2. Do hyperparameter search for the weight for the L1 loss term
+```
+python decompose_scriptwriter_ood_hypsearch_whitebox.py
+cd ..
+source letter_sequence/decompose_ood_hypsearch_whitebox.sh
+cd letter_sequence/
+python aggregate_tpe_accs_ood_hypsearch_whitebox.py
+```
+
+2. Run DISCOVER
+```
+python decompose_scriptwriter_ood_whitebox.py
+cd ..
+source letter_sequence/decompose_ood_whitebox.sh
+
+# Collect the results; they will be in logs/aggregated_tpe_accs_ood_whitebox.txt
+cd letter_sequence/
+python aggregate_tpe_accs_ood_whitebox.py
+```
+
+
+
+
+
 
 
 ## Period encoding experiments
@@ -301,6 +342,60 @@ python aggregate_tpe_results.py
 
 
 
+
+
+
+### Complex sentences: Syntactic
+
+1. Generate the sentences:
+```
+cd complex
+python extract_syntactic_datasets.py
+python extract_syntactic_encodings.py 
+
+```
+
+2. Train decoder
+```
+cd complex
+python decoder_scriptwriter_syntactic.py
+cd ..
+source complex/hidden_decoder_syntactic.sh
+
+
+# Results will be in logs/aggregated_hidden_decoder_accs.txt 
+python aggregate_decoder_syntactic_acc.py 
+```
+
+
+5. Run DISCOVER
+```
+cd complex/
+python decompose_scriptwriter_syntactic.py
+cd ..
+source complex/decompose_llms_syntactic.sh
+cd complex/
+
+# Results will be in:
+#   logs/aggregated_tpe_dep_acc.txt
+#   logs/aggregated_tpe_dep_agr.txt
+#   logs/aggregated_tpe_dep_r2.txt
+#   logs/aggregated_tpe_const_acc.txt
+#   logs/aggregated_tpe_const_agr.txt
+#   logs/aggregated_tpe_const_r2.txt
+python aggregate_tpe_results_syntactic.py
+```
+
+
+
+
+
+
+
+
+
+
+
 ### OOD: Lists
 
 1. Generate the sentences
@@ -340,12 +435,12 @@ source list_5_5/hidden_decoder.sh
 python aggregate_decoder_acc.py
 ```
 
-5. Run a hypothesis search for the L1 lambda hyperparameter
+5. Run a hypothesis search for the L21 lambda hyperparameter
 ```
 cd list_5_5
-python decompose_scriptwriter_l1.py
+python decompose_scriptwriter_l21.py
 cd ..
-source list_5_5/decompose_llms_l1_hypsearch.sh
+source list_5_5/decompose_llms_l21_hypsearch.sh
 ```
 
 

@@ -241,6 +241,15 @@ class RoleAssigner:
         return padded_fillers, all_padded_roles
 
 
+
+
+
+
+
+
+
+
+
 # The following 3 functions together cover the task of taking in a 
 # role scheme name and returning a function that assigns roles to
 # a sequence of fillers.
@@ -1046,6 +1055,126 @@ def create_maximal_var_roles():
         return fillers, roles
 
     return maximal_var_roles
+
+
+
+####################################################
+# For an encoder that sums atomic embeddings of 
+# filler-role pairs
+####################################################
+
+
+
+def seq2pairs_from_seq2roles(seq2roles):
+
+    def seq2pairs(seq, batch, index_in_batch):
+
+        fillers, roles = seq2roles(seq, batch, index_in_batch)
+
+        pairs = [str(fillers[i]) + "_" + str(roles[i]) for i in range(len(fillers))]
+        return pairs
+
+    return seq2pairs
+
+
+
+class PairAssigner:
+
+    def __init__(self, role_scheme):
+        
+        # For memoization
+        self.seqdict = {}
+
+        self.pair_token2idx, self.pair_idx2token, self.pair_vocab_size = init_dictionary()
+
+        self.seq2pairs = seq2pairs_from_seq2roles(seq2roles_from_string(role_scheme))
+
+
+    # Update the dictionary of pairs based on a sequence of pairs
+    def update_pairs(self, pair_seq):
+        for pair in pair_seq:
+            if pair not in self.pair_token2idx:
+                self.pair_token2idx[pair] = self.pair_vocab_size
+                self.pair_idx2token[self.pair_vocab_size] = pair
+                self.pair_vocab_size += 1
+
+   
+    # Given a dataset, update the pair dictionaries
+    # to include all pairs present in the dataset
+    def update_for_dataset(self, dataset):
+
+        dataset.reset()
+
+        original_no_encode = dataset.no_encode
+        dataset.no_encode = True
+
+        for index, batch in enumerate(dataset):
+            
+            if batch is None:
+                # done with dataset
+                break
+
+            _ = self.assign_pairs_batch(batch, update_dicts=True)
+
+        dataset.length = index
+
+        # Standardize the dictionaries so that, upon reloading, 
+        # they have the same mappings
+        self.pair_token2idx, self.pair_idx2token = standardize_dictionary(self.pair_token2idx)
+
+        dataset.reset()
+        dataset.no_encode = original_no_encode
+
+
+    # Assign roles to a single sequence, with a single
+    # role assignment function
+    def assign_pairs(self, seq, batch, index_in_batch, seq2pairs):
+        pairs = seq2pairs(seq, batch, index_in_batch)
+        return pairs
+
+    # 1. Assigns pairs
+    # 2. Converts pairs to indices
+    # 3. Pads the batch
+    def assign_pairs_batch(self, batch, update_dicts=False):
+
+        input_seqs = batch["input_seq"]
+        input_lengths = batch["input_lengths"]
+
+        # A list of pairs
+        all_padded_pairs = []
+        
+        unpadded_pair_list = []
+
+        # Loop over all input sequences and their lengths
+        for index_in_batch, (seq, length) in enumerate(zip(input_seqs, input_lengths)):
+            
+            input_seq = seq[:]
+
+            unpadded_pairs = self.assign_pairs(input_seq[:length], batch, index_in_batch, self.seq2pairs)
+
+            if update_dicts:
+                # In the initial pass over a file, we need to
+                # update the dicts to include all the relevant
+                # pairs
+                self.update_pairs(unpadded_pairs)
+
+            # Convert pairs to token ids
+            unpadded_pairs = [self.pair_token2idx[pair] for pair in unpadded_pairs]
+
+            unpadded_pair_list.append(unpadded_pairs)
+    
+        # Pad the fillers and the roles to the length of the
+        # longest sequence in the batch
+        pair_lengths = [len(pair_seq) for pair_seq in unpadded_pair_list]
+        max_pair_length = max(pair_lengths)
+
+        padded_pairs = [unpadded_pairs + [config.PAD_TOKEN]*(max_pair_length-len(unpadded_pairs)) for unpadded_pairs in unpadded_pair_list]
+
+
+        return padded_pairs
+
+
+
 
 
 
