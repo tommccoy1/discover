@@ -77,6 +77,11 @@ if args.llm_name == "gpt-oss":
 llm_model.eval()
 llm_model.requires_grad_(False) 
 
+logging.info("Model precision: " + str(llm_model.dtype))
+if torch.cuda.is_available():
+    device_idx = torch.cuda.current_device()
+    logging.info("GPU type:" + str(torch.cuda.get_device_name(device_idx)))
+
 
 if args.prefix_filename is not None:
     fi = open(args.data_dir + args.prefix_filename, "r")

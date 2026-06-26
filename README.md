@@ -665,3 +665,56 @@ python aggregate_intervention_acc.py
 ```
 
 
+
+
+
+## LLM experiments
+
+### Arithmetic
+
+1. Generate dataset
+```
+cd arithmetic_3
+python dataset_generation.py
+python add_instructions.py
+```
+
+2. Decompose LLM
+```
+source arithmetic_3/decompose.sh
+```
+
+
+
+### Syllogisms
+
+1. Generate dataset
+```
+cd logic_1hop
+python dataset_generation.py
+python add_instructions.py
+```
+
+2. Decompose LLM
+```
+source logic_1hop/decompose.sh
+```
+
+
+
+
+### Code
+
+1. Generate dataset
+```
+cd code_function/
+python dataset_generation.py
+python add_instructions.py
+```
+
+2. Decompose LLM
+```
+source code_function/decompose.sh
+```
+
+

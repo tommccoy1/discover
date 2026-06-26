@@ -53,7 +53,11 @@ for index, command_list in enumerate(command_lists):
     elif "a100" in args.partition:
         fo.write("#SBATCH --partition=gpu\n")
         fo.write("#SBATCH --time=" + args.hours + ":0:0\n")
-        fo.write("#SBATCH --gres=gpu:a100:1\n")
+        
+        #fo.write("#SBATCH --gres=gpu:a100:1\n")
+        fo.write("#SBATCH --gres=gpu:1\n")
+        fo.write('#SBATCH --constraint="a100|h100|h200"\n')
+        
         fo.write("#SBATCH --ntasks-per-node=" + str(args.tasks) + "\n")
     elif "h100" in args.partition:
         #fo.write("#SBATCH --partition=gpu_h200\n")
