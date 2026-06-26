@@ -214,14 +214,15 @@ def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, 
                 # swapping accuracy only works in that case)
                 correct_answer = batch[0]["answer"][0]
 
+
                 m_outputs = target_model(**model_inputs, output_hidden_states=True, use_cache=True)
                 m_hidden = m_outputs.hidden_states
-                answer_hidden, _, hidden = generate_text_from_hidden(tokenizer, model_inputs, target_model, m_hidden, truncate_token=truncate_token, max_length=max_length)
+                answer_hidden, _ = generate_text_from_hidden(tokenizer, model_inputs, target_model, m_hidden, truncate_token=truncate_token, max_length=max_length)
 
                 if suffix_length is not None:
-                    hidden_modified = [x.squeeze(0)[:-1*suffix_length] for x in hidden]
+                    hidden_modified = [x.squeeze(0)[:-1*suffix_length] for x in m_hidden]
                 else:
-                    hidden_modified = [x.squeeze(0)[:prefix_length] for x in hidden]
+                    hidden_modified = [x.squeeze(0)[:prefix_length] for x in m_hidden]
                 hidden_list = [x.to(dtype=torch.bfloat16).squeeze(0) for x in hidden_list]
                 hidden_combined = [torch.cat([hidden_modified[i], hidden_list[i]], 0).unsqueeze(0) for i in range(len(hidden_list))]
 

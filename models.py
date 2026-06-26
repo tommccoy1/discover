@@ -1067,6 +1067,8 @@ class DecoderTreeRNN(nn.Module):
 ####################################################################
 
 
+
+
 class OuterProduct(nn.Module):
     def __init__(self):
         super(OuterProduct, self).__init__()
@@ -1310,7 +1312,6 @@ class TensorProductDecoder(nn.Module):
 
 
 
-
 # Tensor Product Encoder
 class AtomicPairEncoder(nn.Module):
     def __init__(self, hidden_size=None, n_pairs=None, pair_dim=None, has_linear_layer=True, seq2pairs=None): 
@@ -1498,7 +1499,9 @@ def kv_from_hidden(model, encoding, hidden):
 
 
 def generate_text_from_hidden(tokenizer, model_inputs, model, hidden, truncate_token=None, max_length=None):
-    
+
+    outputs = model(**model_inputs, output_hidden_states=True, use_cache=True)
+
     predicted_past_key_values = kv_from_hidden(model, model_inputs, hidden)
     predicted_past_key_values = DynamicCache(ddp_cache_data=predicted_past_key_values)
 
