@@ -28,22 +28,11 @@ parser = argparse.ArgumentParser(parents=[discover_parser], description="Argumen
 
 args = parser.parse_args()
 
-random_seed = args.random_seed
-
 if args.json_args is not None:
     with open(args.json_args, 'rt') as f:
         copy_args = argparse.Namespace()
         copy_args.__dict__.update(json.load(f))
         args = parser.parse_args(namespace=copy_args)
-
-# So that the random seed is not restricted to be the same
-# as in the loaded args
-args.random_seed = random_seed
-
-random.seed(args.random_seed)
-np.random.seed(args.random_seed)
-torch.manual_seed(args.random_seed)
-
 
 ####################################################################
 # Preliminaries
@@ -57,7 +46,25 @@ else:
 
 
 # Create filenames for saving logs and weights
-savename = "tpe_ensemble_" + args.llm_name + "_" + args.discover_role_scheme + "_" + str(args.discover_emb_size) + "_" + str(args.discover_role_emb_size) + args.log_suffix
+savename = "tpe_ensemble_" + args.llm_name + "_" + args.discover_role_scheme + args.log_suffix
+if not args.no_train:
+    model_index = 0
+    tmp_savename = savename + "_" + str(model_index)
+    while tmp_savename + ".log" in os.listdir(args.log_dir):
+        model_index += 1
+        tmp_savename = savename + "_" + str(model_index)
+    savename = tmp_savename
+    args.model_index = model_index
+
+    if args.random_seed is None:
+        args.random_seed = model_index
+
+random.seed(args.random_seed)
+np.random.seed(args.random_seed)
+torch.manual_seed(args.random_seed)
+
+
+
 log_name = args.log_dir + savename  + ".log"
 save_model_name = args.weight_dir + savename + ".weights"
 

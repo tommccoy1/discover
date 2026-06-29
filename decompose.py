@@ -155,8 +155,6 @@ if args.decoder_role_scheme is not None:
 
 if not args.discover_no_load_target:
 
-        
-
 
     target_model = Seq2Seq(**args.__dict__)
     target_model.load_state_dict(torch.load(args.weight_dir + args.decoder_model_name + ".weights", map_location=device))
@@ -200,7 +198,7 @@ discover_seq2roles.update_for_dataset(valid_set)
 discover_seq2roles.update_for_dataset(test_set)
 
 
-args.discover_seq2roles= discover_seq2roles
+args.discover_seq2roles = discover_seq2roles
 n_fillers = discover_seq2roles.filler_vocab_size
 args.discover_n_roles = discover_seq2roles.role_vocab_size
 logging.info("Role scheme established. Number of roles: " + str(args.discover_n_roles - 3) + " Number of fillers: " + str(n_fillers))

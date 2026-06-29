@@ -75,8 +75,6 @@ def postprocess_llm_answer(answer, prefix_str_length, truncate_before_strs=None,
 
 
 # Functions for evaluation of seq2seq models and DISCOVER models
-# If target_model is not None, this returns the proportion of examples
-# for which model gives the same output as target_model
 def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, tf_ratio=0.0, target_model=None, prnt=False, pad_trg_left=False, index2token=None, tokenizer=None, truncate_token=None, prefix_length=None, suffix_length=None, prefix_str_length=None, max_length=None, truncate_before_strs=None, truncate_after_strs=None, stop_early_index=None, delete_strings=[], first_word=False, l21_lambda_fillers=None, l21_lambda_roles=None, l21_lambda_fillers_ens=None, l21_lambda_roles_ens=None):
     
     dataset.reset()
@@ -255,7 +253,7 @@ def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, 
                     loss = loss + l21_lambda_fillers * l21_norm_filler
                 if l21_lambda_roles is not None:
                     l21_norm_role = torch.pow(torch.pow(model.role_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
-                    loss = loss + l21_lambda_fillers * l21_norm_role
+                    loss = loss + l21_lambda_roles * l21_norm_role
                 if l21_lambda_fillers_ens is not None:
                     tpe_index = 0
                     while hasattr(model, "tpe_" + str(tpe_index)):

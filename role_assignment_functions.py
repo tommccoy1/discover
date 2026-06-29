@@ -377,9 +377,9 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
         n = int(role_scheme.split("_")[1])
         seq2roles = create_firstlastnsingle_list_roles(first=False, n=n)
     elif role_scheme == "predecessor_list":
-        seq2roles = create_predecessor_successor_list_roles(length=False, successor=False)
+        seq2roles = create_predecessor_successor_list_roles(successor=False)
     elif role_scheme == "successor_list":
-        seq2roles = create_predecessor_successor_list_roles(length=False, successor=True)
+        seq2roles = create_predecessor_successor_list_roles(successor=True)
 
 
 
@@ -424,28 +424,7 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
         seq2roles = create_logic_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=False)
 
 
-    # single (with bidir): fffftttttt
-    # single (no bidir): fffftttfft
-    # single (with bidir): tttttttttt
-    # single (no bidir): tttttttttt
-    # bi (no bidir): fffftttttt
-    # bi (no bidir): fffffttttt
-    # bi (no bidir): fffftftttt
-    # bi (no bidir): ffffttfttt
-    # bi (no bidir): fffftttftt
-    # bi (no bidir): ffffttttft
-    # bi (no bidir): fffftttttf
-    # annotate_function_name
-    # annotate_function_position
-    # annotate_variable_name
-    # annotate_variable_position
-    # incl_varvalues
-    # incl_valuevars
-    # incl_fvalues
-    # incl_varpos
-    # incl_fpos
-    # incl_fid
-    elif role_scheme.startswith("listbifunction_coderevisednobidir"):
+    elif role_scheme.startswith("code_bi"):
         bool_string = role_scheme.split("_")[-1]
         bool_values = []
         for letter in bool_string:
@@ -453,8 +432,9 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
                 bool_values.append(True)
             elif letter == "f":
                 bool_values.append(False)
-        seq2roles = create_listbi_coderevised_roles(prefix_length=prefix_length, tokenizer=tokenizer, nobidir=True, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
-    elif role_scheme.startswith("listbifunction_coderevised"):
+        seq2roles = create_code_roles(prefix_length=prefix_length, tokenizer=tokenizer, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
+    
+    elif role_scheme.startswith("code_single"):
         bool_string = role_scheme.split("_")[-1]
         bool_values = []
         for letter in bool_string:
@@ -462,29 +442,40 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
                 bool_values.append(True)
             elif letter == "f":
                 bool_values.append(False)
-        seq2roles = create_listbi_coderevised_roles(prefix_length=prefix_length, tokenizer=tokenizer, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
-
-    elif role_scheme.startswith("listsinglefunction_coderevisednobidir"):
-        bool_string = role_scheme.split("_")[-1]
-        bool_values = []
-        for letter in bool_string:
-            if letter == "t":
-                bool_values.append(True)
-            elif letter == "f":
-                bool_values.append(False)
-        seq2roles = create_listbi_coderevised_roles(prefix_length=prefix_length, tokenizer=tokenizer, nobidir=True, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], single=True, incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
-    elif role_scheme.startswith("listsinglefunction_coderevised"):
-        bool_string = role_scheme.split("_")[-1]
-        bool_values = []
-        for letter in bool_string:
-            if letter == "t":
-                bool_values.append(True)
-            elif letter == "f":
-                bool_values.append(False)
-        seq2roles = create_listbi_coderevised_roles(prefix_length=prefix_length, tokenizer=tokenizer, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], single=True, incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
+        seq2roles = create_code_roles(prefix_length=prefix_length, tokenizer=tokenizer, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], single=True, incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
 
 
 
+    elif role_scheme == "passive_bi":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True)
+    elif role_scheme == "passive_single":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=False)
+    elif role_scheme == "passive_bi0dep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=0)
+    elif role_scheme == "passive_bi1dep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=1)
+    elif role_scheme == "passive_bi2dep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=2)
+    elif role_scheme == "passive_bi3dep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=3)
+    elif role_scheme == "passive_bi1lindep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=1, linhops=True)
+    elif role_scheme == "passive_bi2lindep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=2, linhops=True)
+    elif role_scheme == "passive_bi3lindep":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=3, linhops=True)
+    elif role_scheme == "passive_bi1lin":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=1, linhops=True, linhopsonly=True)
+    elif role_scheme == "passive_bi2lin":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=2, linhops=True, linhopsonly=True)
+    elif role_scheme == "passive_bi3lin":
+        seq2roles = create_passive_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True, maxhops=3, linhops=True, linhopsonly=True)
+
+
+    elif role_scheme == "subjaux_bi":
+        seq2roles = create_subjaux_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=True)
+    elif role_scheme == "subjaux_single":
+        seq2roles = create_subjaux_roles(tokenizer=tokenizer, prefix_length=prefix_length, bidirectional=False)
 
 
     return seq2roles
@@ -743,7 +734,7 @@ def create_interleave_roles(right=False):
 # rev=False and biabc=True gives roles that are a 2-tuple of (ABC order role, reverse ABC order role)
 def create_sort_roles(rev=False, biabc=False):
 
-    # Assign sort-based to a sequence
+    # Assign sort-based roles to a sequence
     def sort_roles(seq, batch, index_in_batch):
 	
         # Gives sorted tuples of the form (element, index)
@@ -979,7 +970,7 @@ def create_firstlastnsingle_list_roles(first=True, n=0):
 
     return firstlastnsingle_list_roles
 
-def create_predecessor_successor_list_roles(length=False, successor=False):
+def create_predecessor_successor_list_roles(successor=False):
 
     def predecessor_list_roles(seq, batch, index_in_batch):
 
@@ -994,9 +985,6 @@ def create_predecessor_successor_list_roles(length=False, successor=False):
         else:
             fillers = augmented_words[1:]
             roles = [x + "_" for x in augmented_words[:-1]]
-
-        if length:
-            roles = [x + "_L" + str(len(words)) for x in roles]
 
         return fillers, roles
 
@@ -1127,7 +1115,6 @@ def create_maximal_var_roles():
         sentence = batch["sentence"][index_in_batch]
         fillers = simple_tokenize(sentence)
         poses = sent2pos(fillers)
-        joined_poses = "_".join(poses)
 
         roles = []
 
@@ -2162,9 +2149,9 @@ def parse_list_command_condensed_step(prev_cat, token_raw):
 
 
 
-def create_listbi_coderevised_roles(prefix_length=24, tokenizer=None, nobidir=False, single=False, annotate_function_name=True, annotate_function_position=True, annotate_variable_name=True, annotate_variable_position=True, incl_varvalues=True, incl_valuevars=True, incl_fvalues=True, incl_varpos=False, incl_fpos=False, incl_fid=False):
+def create_code_roles(prefix_length=24, tokenizer=None, single=False, annotate_function_name=True, annotate_function_position=True, annotate_variable_name=True, annotate_variable_position=True, incl_varvalues=True, incl_valuevars=True, incl_fvalues=True, incl_varpos=False, incl_fpos=False, incl_fid=False):
 
-    def listbi_coderevised_roles(seq, batch, index_in_batch):
+    def code_roles(seq, batch, index_in_batch):
 
         sentence = batch["input_seq"][index_in_batch]
         trimmed_sentence = []
@@ -2179,7 +2166,6 @@ def create_listbi_coderevised_roles(prefix_length=24, tokenizer=None, nobidir=Fa
         fillers = [tokenizer.batch_decode([int(filler)], skip_special_tokens=False)[0].strip() for filler in fillers]
         words = fillers[:]
 
-        #token_types = parse_list_command_alterchange(words)
         token_types = parse_list_command_condensed(words)
 
         original_token_types = token_types[:]
@@ -2276,33 +2262,782 @@ def create_listbi_coderevised_roles(prefix_length=24, tokenizer=None, nobidir=Fa
 
         token_type = token_types[-1]
 
-        roles_ltr = ["LTR" + str(x) for x in range(len(fillers))]
-        roles_rtl = ["RTL" + str(x) for x in range(len(fillers))][::-1]
 
-        roles = [(roles_ltr[i], roles_rtl[i]) for i in range(len(roles_ltr))]
-
-
-        if nobidir:
-            fillers = []
-            roles = []
-        else:
-            fillers = fillers[-1:]
-            roles = roles[-1:]
+        fillers = []
+        roles = []
 
         if single:
             fillers = fillers + words[-1:]
             roles = roles + [token_type]
         else:
             fillers = fillers + words
-            roles = roles + [token_type + "_" + x for x in token_types]
+            roles = roles + [token_type + "-" + x for x in token_types]
 
         fillers = fillers + extra_fillers
         roles = roles + extra_roles
 
         return fillers, roles
 
-    return listbi_coderevised_roles
+    return code_roles
 
+
+
+####################################################
+# Passive roles (also used for tense reinflection)
+####################################################
+
+
+
+
+pr2h = {}
+pr2h["obj_adj"] = ["obj_n"]
+pr2h["obj_det"] = ["obj_n"]
+pr2h["obj_n"] = ["main_v"]
+pr2h["obj_pp_adj"] = ["obj_pp_pobj"]
+pr2h["obj_pp_det"] = ["obj_pp_pobj"]
+pr2h["obj_pp_p"] = ["obj_n", "obj_pp_pobj"]
+pr2h["obj_pp_pobj"] = ["obj_pp_p", "obj_n"]
+pr2h["obj_rc_comp"] = ["obj_n", "obj_rc_v"]
+pr2h["obj_rc_obj_adj"] = ["obj_rc_obj_n"]
+pr2h["obj_rc_obj_det"] = ["obj_rc_obj_n"]
+pr2h["obj_rc_obj_n"] = ["obj_rc_v"]
+pr2h["obj_rc_obj_pp_adj"] = ["obj_rc_obj_pp_pobj"]
+pr2h["obj_rc_obj_pp_det"] = ["obj_rc_obj_pp_pobj"]
+pr2h["obj_rc_obj_pp_p"] = ["obj_rc_obj_n", "obj_rc_obj_pp_pobj"]
+pr2h["obj_rc_obj_pp_pobj"] = ["obj_rc_obj_pp_p", "obj_rc_obj_n"]
+pr2h["obj_rc_subj_adj"] = ["obj_rc_subj_n"]
+pr2h["obj_rc_subj_det"] = ["obj_rc_subj_n"]
+pr2h["obj_rc_subj_n"] = ["obj_rc_v"]
+pr2h["obj_rc_subj_pp_adj"] = ["obj_rc_subj_pp_pobj"]
+pr2h["obj_rc_subj_pp_det"] = ["obj_rc_subj_pp_pobj"]
+pr2h["obj_rc_subj_pp_p"] = ["obj_rc_subj_n", "obj_rc_subj_pp_pobj"]
+pr2h["obj_rc_subj_pp_pobj"] = ["obj_rc_subj_n", "obj_rc_subj_pp_p"]
+pr2h["obj_rc_v"] = ["obj_n", "obj_rc_comp"]
+pr2h["punct"] = ["main_v"]
+pr2h["subj_adj"] = ["subj_n"]
+pr2h["subj_det"] = ["subj_n"]
+pr2h["subj_n"] = ["main_v"]
+pr2h["subj_pp_adj"] = ["subj_pp_pobj"]
+pr2h["subj_pp_det"] = ["subj_pp_pobj"]
+pr2h["subj_pp_pobj"] = ["subj_pp_p", "subj_n"]
+pr2h["subj_rc_comp"] = ["subj_n", "subj_rc_v"]
+pr2h["subj_rc_obj_adj"] = ["subj_rc_obj_n"]
+pr2h["subj_rc_obj_det"] = ["subj_rc_obj_n"]
+pr2h["subj_rc_obj_n"] = ["subj_rc_v"]
+pr2h["subj_rc_obj_pp_adj"] = ["subj_rc_obj_pp_pobj"]
+pr2h["subj_rc_obj_pp_det"] = ["subj_rc_obj_pp_pobj"]
+pr2h["subj_rc_obj_pp_p"] = ["subj_rc_obj_pp_pobj", "subj_rc_obj_n"]
+pr2h["subj_rc_obj_pp_pobj"] = ["subj_rc_obj_pp_p", "subj_rc_obj_n"]
+pr2h["subj_rc_subj_adj"] = ["subj_rc_subj_n"]
+pr2h["subj_rc_subj_det"] = ["subj_rc_subj_n"]
+pr2h["subj_rc_subj_n"] = ["subj_rc_v"]
+pr2h["subj_rc_subj_pp_adj"] = ["subj_rc_subj_pp_pobj"]
+pr2h["subj_rc_subj_pp_det"] = ["subj_rc_subj_pp_pobj"]
+pr2h["subj_rc_subj_pp_p"] = ["subj_rc_subj_n", "subj_rc_subj_pp_pobj"]
+pr2h["subj_rc_subj_pp_pobj"] = ["subj_rc_subj_n", "subj_rc_subj_pp_p"]
+pr2h["subj_rc_v"] = ["subj_rc_comp", "subj_n"]
+
+
+pr_pair2dist = {}
+for key in pr2h:
+    values = pr2h[key]
+    for value in values:
+        pr_pair2dist[tuple(sorted([key, value]))] = 1
+        pr_pair2dist[tuple(sorted([key, key]))] = 0
+        pr_pair2dist[tuple(sorted([value, value]))] = 0
+
+all_keys = list(pr_pair2dist.keys())[:]
+for elt1, elt2 in all_keys:
+
+    if pr_pair2dist[(elt1, elt2)] != 1:
+        continue
+
+    for elt3, elt4 in all_keys:
+
+        if pr_pair2dist[(elt3, elt4)] != 1:
+            continue
+
+        if elt1 == elt3:
+            if tuple(sorted([elt2, elt4])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt2, elt4]))] = 2
+
+        if elt1 == elt4:
+            if tuple(sorted([elt2, elt3])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt2, elt3]))] = 2
+
+        if elt2 == elt3:
+            if tuple(sorted([elt1, elt4])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt1, elt4]))] = 2
+
+        if elt2 == elt4:
+            if tuple(sorted([elt1, elt3])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt1, elt3]))] = 2
+
+
+all_keys = list(pr_pair2dist.keys())[:]
+for elt1, elt2 in all_keys:
+
+    if pr_pair2dist[(elt1, elt2)] != 2:
+        continue
+
+    for elt3, elt4 in all_keys:
+
+        if pr_pair2dist[(elt3, elt4)] != 1:
+            continue
+
+        if elt1 == elt3:
+            if tuple(sorted([elt2, elt4])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt2, elt4]))] = 3
+
+        if elt1 == elt4:
+            if tuple(sorted([elt2, elt3])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt2, elt3]))] = 3
+
+        if elt2 == elt3:
+            if tuple(sorted([elt1, elt4])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt1, elt4]))] = 3
+
+        if elt2 == elt4:
+            if tuple(sorted([elt1, elt3])) not in pr_pair2dist:
+                pr_pair2dist[tuple(sorted([elt1, elt3]))] = 3
+
+
+word2pos_passive = {}
+fi_list = ["passive/cfg.txt", "tense/cfg.txt"]
+for fi_name in fi_list:
+    fi = open(fi_name, "r")
+    for line in fi:
+        parts = line.strip().split()
+        if len(parts) >= 3:
+            words = parts[2:]
+            for word in words:
+                word2pos_passive[word] = parts[1]
+    fi.close()
+
+
+
+def parse_passive(words):
+
+    roles = []
+    prev_seq = []
+    pos_tags = []
+    for word in words:
+        if word.lower() in word2pos_passive:
+            pos_tags.append(word2pos_passive[word.lower()].replace("Nsg", "N").replace("Npl", "N").replace("Vsg", "V").replace("Vpl", "V"))
+        else:
+            pos_tags.append(word)
+
+    for word in pos_tags:
+        roles.append(parse_passive_step(word, roles, prev_seq))
+        prev_seq.append(word)
+
+    return roles
+
+
+
+def parse_passive_step(word, prev_roles, prev_seq):
+
+    role = None
+    if prev_roles == [] and word == "Det":
+        role = "subj_det"
+        return role
+
+    if prev_roles[-1] == "subj_det" or prev_roles[-1] == "subj_adj":
+        if word == "Adj":
+            role = "subj_adj"
+
+        if word == "N":
+            role = "subj_n"
+
+    if (prev_roles[-1] == "subj_n" or prev_roles[-1] == "subj_pp_p") and word == "P":
+        role = "subj_pp_p"
+
+
+
+    if prev_roles[-1] == "subj_pp_p" and word == "Det":
+        role = "subj_pp_det"
+
+    if prev_roles[-1] == "subj_pp_det" or prev_roles[-1] == "subj_pp_adj":
+        if word == "Adj":
+            role = "subj_pp_adj"
+
+        if word == "N":
+            role = "subj_pp_pobj"
+
+    if (prev_roles[-1] == "subj_n" or prev_roles[-1] == "subj_pp_pobj") and word == "Comp":
+        role = "subj_rc_comp"
+
+    if (prev_roles[-1] == "subj_n" or prev_roles[-1] == "subj_pp_pobj") and word == "V":
+        role = "main_v"
+
+    if prev_roles[-1] == "subj_rc_comp":
+        if word == "V":
+            role = "subj_rc_v"
+        if word == "Det":
+            role = "subj_rc_subj_det"
+
+
+    if prev_roles[-1] == "subj_rc_subj_det" or prev_roles[-1] == "subj_rc_subj_adj":
+        if word == "Adj":
+            role = "subj_rc_subj_adj"
+
+        if word == "N":
+            role = "subj_rc_subj_n"
+
+
+    if (prev_roles[-1] == "subj_rc_subj_n" or prev_roles[-1] == "subj_rc_subj_pp_p") and word == "P":
+        role = "subj_rc_subj_pp_p"
+
+    if prev_roles[-1] == "subj_rc_subj_pp_p" and word == "Det":
+        role = "subj_rc_subj_pp_det"
+
+    if prev_roles[-1] == "subj_rc_subj_pp_det" or prev_roles[-1] == "subj_rc_subj_pp_adj":
+        if word == "Adj":
+            role = "subj_rc_subj_pp_adj"
+
+        if word == "N":
+            role = "subj_rc_subj_pp_pobj"
+
+
+
+
+    if (prev_roles[-1] == "subj_rc_subj_n" or prev_roles[-1] == "subj_rc_subj_pp_pobj") and word == "V":
+        role = "subj_rc_v"
+
+    if prev_roles[-1] == "subj_rc_v":
+        if word == "Det":
+            role = "subj_rc_obj_det"
+
+        if word == "V":
+            role = "main_v"
+
+    if prev_roles[-1] == "subj_rc_obj_det" or prev_roles[-1] == "subj_rc_obj_adj":
+        if word == "N":
+            role = "subj_rc_obj_n"
+
+        if word == "Adj":
+            role = "subj_rc_obj_adj"
+
+
+    if (prev_roles[-1] == "subj_rc_obj_n" or prev_roles[-1] == "subj_rc_obj_pp_p") and word == "P":
+        role = "subj_rc_obj_pp_p"
+
+    if prev_roles[-1] == "subj_rc_obj_pp_p" and word == "Det":
+        role = "subj_rc_obj_pp_det"
+
+    if prev_roles[-1] == "subj_rc_obj_pp_det" or prev_roles[-1] == "subj_rc_obj_pp_adj":
+        if word == "Adj":
+            role = "subj_rc_obj_pp_adj"
+
+        if word == "N":
+            role = "subj_rc_obj_pp_pobj"
+
+
+
+
+
+
+    if (prev_roles[-1] == "subj_rc_obj_n" or prev_roles[-1] == "subj_rc_obj_pp_pobj") and word == "V":
+        role = "main_v"
+
+
+
+    if prev_roles[-1] == "main_v" and word == "Det":
+        role = "obj_det"
+        return role
+
+    if prev_roles[-1] == "obj_det" or prev_roles[-1] == "obj_adj":
+        if word == "Adj":
+            role = "obj_adj"
+
+        if word == "N":
+            role = "obj_n"
+
+
+    if (prev_roles[-1] == "obj_n" or prev_roles[-1] == "obj_pp_p") and word == "P":
+        role = "obj_pp_p"
+
+    if prev_roles[-1] == "obj_pp_p" and word == "Det":
+        role = "obj_pp_det"
+
+    if prev_roles[-1] == "obj_pp_det" or prev_roles[-1] == "obj_pp_adj":
+        if word == "Adj":
+            role = "obj_pp_adj"
+
+        if word == "N":
+            role = "obj_pp_pobj"
+
+
+
+
+
+
+    if (prev_roles[-1] == "obj_n" or prev_roles[-1] == "obj_pp_pobj") and word == "Comp":
+        role = "obj_rc_comp"
+
+    if (prev_roles[-1] == "obj_n" or prev_roles[-1] == "obj_pp_pobj") and word == "Punct":
+        role = "punct"
+
+    if prev_roles[-1] == "obj_rc_comp":
+        if word == "V":
+            role = "obj_rc_v"
+        if word == "Det":
+            role = "obj_rc_subj_det"
+
+    if prev_roles[-1] == "obj_rc_subj_det" or prev_roles[-1] == "obj_rc_subj_adj":
+        if word == "Adj":
+            role = "obj_rc_subj_adj"
+
+        if word == "N":
+            role = "obj_rc_subj_n"
+
+
+
+    if (prev_roles[-1] == "obj_rc_subj_n" or prev_roles[-1] == "obj_rc_subj_pp_p") and word == "P":
+        role = "obj_rc_subj_pp_p"
+
+    if prev_roles[-1] == "obj_rc_subj_pp_p" and word == "Det":
+        role = "obj_rc_subj_pp_det"
+
+    if prev_roles[-1] == "obj_rc_subj_pp_det" or prev_roles[-1] == "obj_rc_subj_pp_adj":
+        if word == "Adj":
+            role = "obj_rc_subj_pp_adj"
+
+        if word == "N":
+            role = "obj_rc_subj_pp_pobj"
+
+
+
+
+    if (prev_roles[-1] == "obj_rc_subj_n" or prev_roles[-1] == "obj_rc_subj_pp_pobj") and word == "V":
+        role = "obj_rc_v"
+
+    if prev_roles[-1] == "obj_rc_v":
+        if word == "Det":
+            role = "obj_rc_obj_det"
+
+        if word == "Punct":
+            role = "punct"
+
+    if prev_roles[-1] == "obj_rc_obj_det" or prev_roles[-1] == "obj_rc_obj_adj":
+        if word == "N":
+            role = "obj_rc_obj_n"
+
+        if word == "Adj":
+            role = "obj_rc_obj_adj"
+
+
+    if (prev_roles[-1] == "obj_rc_obj_n" or prev_roles[-1] == "obj_rc_obj_pp_p") and word == "P":
+        role = "obj_rc_obj_pp_p"
+
+    if prev_roles[-1] == "obj_rc_obj_pp_p" and word == "Det":
+        role = "obj_rc_obj_pp_det"
+
+    if prev_roles[-1] == "obj_rc_obj_pp_det" or prev_roles[-1] == "obj_rc_obj_pp_adj":
+        if word == "Adj":
+            role = "obj_rc_obj_pp_adj"
+
+        if word == "N":
+            role = "obj_rc_obj_pp_pobj"
+
+
+    if (prev_roles[-1] == "obj_rc_obj_n" or prev_roles[-1] == "obj_rc_obj_pp_pobj") and word == "Punct":
+        role = "punct"
+
+
+    if word in ["<|end|>", "<|start|>", "assistant", "<|channel|>", "final"]:
+        role = "formatting"
+
+
+    if role is None:
+        logging.info(word)
+        logging.info(prev_roles)
+        logging.info(prev_seq)
+        logging.info("")
+        15/0
+
+    return role
+
+
+
+
+
+
+
+def create_passive_roles(tokenizer=None, prefix_length=24, bidirectional=False, maxhops=None, linhops=False, linhopsonly=False):
+
+    def passive_roles(seq, batch, index_in_batch):
+
+        sentence = batch["input_seq"][index_in_batch]
+        fillers = []
+        for word in sentence:
+            if word != 0:
+                fillers.append(word)
+            else:
+                break
+
+        fillers = fillers[prefix_length:]
+        fillers = [tokenizer.batch_decode([filler], skip_special_tokens=False)[0].strip() for filler in fillers]
+        syntax_positions = parse_passive(fillers)
+
+        current_role = syntax_positions[-1]
+
+        if maxhops is None:
+            roles = [elt + "-" + current_role for elt in syntax_positions]
+
+        else:
+            role_pairs = [(elt, current_role) for elt in syntax_positions]
+
+            to_use_fillers = [fillers[-1]]
+            to_use_roles = [role_pairs[-1]]
+            for index, (filler, role_pair) in enumerate(zip(fillers[:-1], role_pairs[:-1])):
+                to_add = False
+
+                if linhops and (index >= len(fillers) - 1 - maxhops):
+                    to_add = True
+                else:
+                    if not linhopsonly:
+                        role_pair_tuple = tuple(sorted(list(role_pair)))
+                        if role_pair_tuple in pr_pair2dist:
+                            if pr_pair2dist[role_pair_tuple] <= maxhops:
+                                to_add = True
+
+                if to_add:
+                    to_use_fillers.append(filler)
+                    to_use_roles.append(role_pair)
+
+            fillers = to_use_fillers[:]
+            roles = [elt[0] + "-" + elt[1] for elt in to_use_roles]
+
+
+
+        if not bidirectional:
+            fillers = [fillers[-1]]
+            roles = [roles[-1]]
+
+
+        return fillers, roles
+
+    return passive_roles
+
+
+
+
+####################################################
+# Subj-aux roles
+####################################################
+
+
+word2pos_subjaux = {}
+fi = open("subjaux/cfg.txt", "r")
+for line in fi:
+    parts = line.strip().split()
+    if len(parts) >= 3:
+        words = parts[2:]
+        for word in words:
+            word2pos_subjaux[word] = parts[1]
+fi.close()
+
+
+def parse_subjaux(words):
+
+    roles = []
+    prev_seq = []
+    pos_tags = []
+    for word in words:
+        if word.lower() in word2pos_subjaux:
+            pos_tags.append(word2pos_subjaux[word.lower()])
+        else:
+            pos_tags.append(word)
+
+    for word in pos_tags:
+        roles.append(parse_subjaux_step(word, roles, prev_seq))
+        prev_seq.append(word)
+
+    return roles
+
+
+def parse_subjaux_step(word, prev_roles, prev_seq):
+
+    role = None
+    if prev_roles == [] and word == "Det":
+        role = "subj_det"
+        return role
+
+    if prev_roles[-1] == "subj_det" or prev_roles[-1] == "subj_adj":
+        if word == "Adj":
+            role = "subj_adj"
+
+        if word == "N":
+            role = "subj_n"
+
+
+
+    if (prev_roles[-1] == "subj_n" or prev_roles[-1] == "subj_pp_p") and word == "P":
+        role = "subj_pp_p"
+
+    if prev_roles[-1] == "subj_pp_p" and word == "Det":
+        role = "subj_pp_det"
+
+    if prev_roles[-1] == "subj_pp_det" or prev_roles[-1] == "subj_pp_adj":
+        if word == "Adj":
+            role = "subj_pp_adj"
+
+        if word == "N":
+            role = "subj_pp_pobj"
+
+
+
+
+    if (prev_roles[-1] == "subj_n" or prev_roles[-1] == "subj_pp_pobj") and word == "Comp":
+        role = "subj_rc_comp"
+
+    if (prev_roles[-1] == "subj_n" or prev_roles[-1] == "subj_pp_pobj") and word == "Aux":
+        role = "main_aux"
+
+    if prev_roles[-1] == "main_aux" and word == "V":
+        role = "main_v"
+
+    if prev_roles[-1] == "subj_rc_comp":
+        if word == "Aux":
+            role = "subj_rc_aux"
+        if word == "Det":
+            role = "subj_rc_subj_det"
+
+    if prev_roles[-1] == "subj_rc_aux" and word == "V":
+        role = "subj_rc_v"
+
+    if prev_roles[-1] == "subj_rc_subj_det" or prev_roles[-1] == "subj_rc_subj_adj":
+        if word == "Adj":
+            role = "subj_rc_subj_adj"
+
+        if word == "N":
+            role = "subj_rc_subj_n"
+
+
+
+
+
+    if (prev_roles[-1] == "subj_rc_subj_n" or prev_roles[-1] == "subj_rc_subj_pp_p") and word == "P":
+        role = "subj_rc_subj_pp_p"
+
+    if prev_roles[-1] == "subj_rc_subj_pp_p" and word == "Det":
+        role = "subj_rc_subj_pp_det"
+
+    if prev_roles[-1] == "subj_rc_subj_pp_det" or prev_roles[-1] == "subj_rc_subj_pp_adj":
+        if word == "Adj":
+            role = "subj_rc_subj_pp_adj"
+
+        if word == "N":
+            role = "subj_rc_subj_pp_pobj"
+
+
+
+
+
+    if (prev_roles[-1] == "subj_rc_subj_n" or prev_roles[-1] == "subj_rc_subj_pp_pobj") and word == "Aux":
+        role = "subj_rc_aux"
+
+    if prev_roles[-1] == "subj_rc_aux" and word == "V":
+        role = "subj_rc_v"
+
+    if prev_roles[-1] == "subj_rc_v":
+        if word == "Det":
+            role = "subj_rc_obj_det"
+
+        if word == "Aux":
+            role = "main_aux"
+
+    if prev_roles[-1] == "subj_rc_obj_det" or prev_roles[-1] == "subj_rc_obj_adj":
+        if word == "N":
+            role = "subj_rc_obj_n"
+
+        if word == "Adj":
+            role = "subj_rc_obj_adj"
+
+
+
+    if (prev_roles[-1] == "subj_rc_obj_n" or prev_roles[-1] == "subj_rc_obj_pp_p") and word == "P":
+        role = "subj_rc_obj_pp_p"
+
+    if prev_roles[-1] == "subj_rc_obj_pp_p" and word == "Det":
+        role = "subj_rc_obj_pp_det"
+
+    if prev_roles[-1] == "subj_rc_obj_pp_det" or prev_roles[-1] == "subj_rc_obj_pp_adj":
+        if word == "Adj":
+            role = "subj_rc_obj_pp_adj"
+
+        if word == "N":
+            role = "subj_rc_obj_pp_pobj"
+
+
+
+
+
+    if (prev_roles[-1] == "subj_rc_obj_n" or prev_roles[-1] == "subj_rc_obj_pp_pobj") and word == "Aux":
+        role = "main_aux"
+
+
+
+    if prev_roles[-1] == "main_v" and word == "Det":
+        role = "obj_det"
+        return role
+
+    if prev_roles[-1] == "obj_det" or prev_roles[-1] == "obj_adj":
+        if word == "Adj":
+            role = "obj_adj"
+
+        if word == "N":
+            role = "obj_n"
+
+
+    if (prev_roles[-1] == "obj_n" or prev_roles[-1] == "obj_pp_p") and word == "P":
+        role = "obj_pp_p"
+
+    if prev_roles[-1] == "obj_pp_p" and word == "Det":
+        role = "obj_pp_det"
+
+    if prev_roles[-1] == "obj_pp_det" or prev_roles[-1] == "obj_pp_adj":
+        if word == "Adj":
+            role = "obj_pp_adj"
+
+        if word == "N":
+            role = "obj_pp_pobj"
+
+
+
+
+
+    if (prev_roles[-1] == "obj_n" or prev_roles[-1] == "obj_pp_pobj") and word == "Comp":
+        role = "obj_rc_comp"
+
+    if (prev_roles[-1] == "obj_n" or prev_roles[-1] == "obj_pp_pobj") and word == "Punct":
+        role = "punct"
+
+    if prev_roles[-1] == "obj_rc_comp":
+        if word == "Aux":
+            role = "obj_rc_aux"
+        if word == "Det":
+            role = "obj_rc_subj_det"
+
+    if prev_roles[-1] == "obj_rc_aux" and word == "V":
+        role = "obj_rc_v"
+
+    if prev_roles[-1] == "obj_rc_subj_det" or prev_roles[-1] == "obj_rc_subj_adj":
+        if word == "Adj":
+            role = "obj_rc_subj_adj"
+
+        if word == "N":
+            role = "obj_rc_subj_n"
+
+
+
+
+    if (prev_roles[-1] == "obj_rc_subj_n" or prev_roles[-1] == "obj_rc_subj_pp_p") and word == "P":
+        role = "obj_rc_subj_pp_p"
+
+    if prev_roles[-1] == "obj_rc_subj_pp_p" and word == "Det":
+        role = "obj_rc_subj_pp_det"
+
+    if prev_roles[-1] == "obj_rc_subj_pp_det" or prev_roles[-1] == "obj_rc_subj_pp_adj":
+        if word == "Adj":
+            role = "obj_rc_subj_pp_adj"
+
+        if word == "N":
+            role = "obj_rc_subj_pp_pobj"
+
+
+
+    if (prev_roles[-1] == "obj_rc_subj_n" or prev_roles[-1] == "obj_rc_subj_pp_pobj") and word == "Aux":
+        role = "obj_rc_aux"
+
+    if prev_roles[-1] == "obj_rc_v":
+        if word == "Det":
+            role = "obj_rc_obj_det"
+
+        if word == "Punct":
+            role = "punct"
+
+    if prev_roles[-1] == "obj_rc_obj_det" or prev_roles[-1] == "obj_rc_obj_adj":
+        if word == "N":
+            role = "obj_rc_obj_n"
+
+        if word == "Adj":
+            role = "obj_rc_obj_adj"
+
+
+
+
+
+    if (prev_roles[-1] == "obj_rc_obj_n" or prev_roles[-1] == "obj_rc_obj_pp_p") and word == "P":
+        role = "obj_rc_obj_pp_p"
+
+    if prev_roles[-1] == "obj_rc_obj_pp_p" and word == "Det":
+        role = "obj_rc_obj_pp_det"
+
+    if prev_roles[-1] == "obj_rc_obj_pp_det" or prev_roles[-1] == "obj_rc_obj_pp_adj":
+        if word == "Adj":
+            role = "obj_rc_obj_pp_adj"
+
+        if word == "N":
+            role = "obj_rc_obj_pp_pobj"
+
+
+
+
+    if (prev_roles[-1] == "obj_rc_obj_n" or prev_roles[-1] == "obj_rc_obj_pp_pobj") and word == "Punct":
+        role = "punct"
+
+
+    if word in ["<|end|>", "<|start|>", "assistant", "<|channel|>", "final"]:
+        role = "formatting"
+
+
+    if role is None:
+        logging.info(word)
+        logging.info(prev_roles)
+        logging.info(prev_seq)
+        logging.info("")
+        15/0
+
+    return role
+
+
+
+
+
+
+
+def create_subjaux_roles(tokenizer=None, prefix_length=24, bidirectional=False):
+
+    def subjaux_roles(seq, batch, index_in_batch):
+
+        sentence = batch["input_seq"][index_in_batch]
+        fillers = []
+        for word in sentence:
+            if word != 0:
+                fillers.append(word)
+            else:
+                break
+
+        fillers = fillers[prefix_length:]
+
+        fillers = [tokenizer.batch_decode([filler], skip_special_tokens=False)[0].strip() for filler in fillers]
+        syntax_positions = parse_subjaux(fillers)
+
+        original_fillers = fillers[:]
+
+        current_role = syntax_positions[-1]
+
+        roles = [elt + "-" + current_role for elt in syntax_positions]
+
+        if not bidirectional:
+            fillers = [fillers[-1]]
+            roles = [roles[-1]]
+
+        return fillers, roles
+
+    return subjaux_roles
 
 
 
@@ -2312,6 +3047,24 @@ def create_listbi_coderevised_roles(prefix_length=24, tokenizer=None, nobidir=Fa
 
 if __name__ == "__main__":
 
+
+    
+    
+    sentence = "The careful painter who the journalist introduced refuted the polite politician."
+    print(dep_parse(sentence))
+
+    seq2roles = create_head_var_roles()
+    batch = {}
+    batch["sentence"] = [sentence]
+    print(sentence)
+    print(seq2roles(None, batch, 0))
+    
+    15/0
+    
+    seq2roles = create_sort_roles()
+    seq = ["Q", "M", "V", "A", "Z"]
+    print(seq2roles(seq, None, None))
+    15/0
 
     seq2roles = create_firstlastnsingle_list_roles(first=False, n=3)
 

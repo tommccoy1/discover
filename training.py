@@ -114,7 +114,7 @@ def train(model=None, training_set=None, valid_set=None, n_epochs=100, patience=
                 loss = loss + l21_lambda_fillers * l21_norm_filler
             if l21_lambda_roles is not None:
                 l21_norm_role = torch.pow(torch.pow(model.role_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
-                loss = loss + l21_lambda_fillers * l21_norm_role
+                loss = loss + l21_lambda_roles * l21_norm_role
             if l21_lambda_fillers_ens is not None:
                 tpe_index = 0
                 while hasattr(model, "tpe_" + str(tpe_index)):

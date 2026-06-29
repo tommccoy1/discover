@@ -1223,6 +1223,7 @@ class TensorProductEncoder(nn.Module):
 
 
 # Tensor Product Decoder
+# This is not used in the paper and may not be up to date
 class TensorProductDecoder(nn.Module):
     def __init__(self, hidden_size=None, n_fillers=None, n_roles=None, filler_dim=None, role_dim=None, seq2roles=None, has_linear_layer=False, encoding_is_seq=False, ignore_defaults=False):
         super(TensorProductDecoder, self).__init__()
@@ -1312,7 +1313,7 @@ class TensorProductDecoder(nn.Module):
 
 
 
-# Tensor Product Encoder
+# Atomic Pair Encoder
 class AtomicPairEncoder(nn.Module):
     def __init__(self, hidden_size=None, n_pairs=None, pair_dim=None, has_linear_layer=True, seq2pairs=None): 
         super(AtomicPairEncoder, self).__init__()
@@ -1572,6 +1573,19 @@ if __name__ == "__main__":
     log_probs = dec(batch, output, hidden, tf_ratio=1.0)
 
     print("tf decode", log_probs.shape)
+
+
+    op = SumFlattenedOuterProduct()
+    #'blf,blr->blfr'
+    t1 = torch.FloatTensor([[[7,1], [3,2], [4,3]], [[6,0], [0,0], [0,0]], [[1,2], [5,3], [1,4]]])
+    t2 = torch.FloatTensor([[[4,3], [3,2], [7,1]], [[6,0], [0,0], [0,0]], [[3,7], [2,0], [6,8]]])
+    prod1, prod2 = op(t1,t2)
+    print(t1.shape)
+    print(prod2.shape)
+    print(prod2)
+
+    15/0
+
 
 
     tpe = TensorProductEncoder(hidden_size=6, n_fillers=17, n_roles=23, filler_dim=3, role_dim=2, seq2roles=None, has_linear_layer=False, return_bindings=True)
