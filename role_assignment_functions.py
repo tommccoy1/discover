@@ -433,8 +433,13 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
             elif letter == "f":
                 bool_values.append(False)
         seq2roles = create_code_roles(prefix_length=prefix_length, tokenizer=tokenizer, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
-    
+
     elif role_scheme.startswith("code_single"):
+        # fffftttfft -> 0.925
+        # incl_varvalues -> 0.841
+        # incl_valuevars -> 0.373
+        # incl_fvalues -> 0.833
+        # incl_fid -> 0.752
         bool_string = role_scheme.split("_")[-1]
         bool_values = []
         for letter in bool_string:
@@ -2124,13 +2129,13 @@ def parse_list_command_condensed_step(prev_cat, token_raw):
 
 
     if token in ["alter", "change"]:
-        return "call_name"
+        return "call_name_" + token
 
 
-    if prev_cat == "call_name" and token == "(x":
+    if prev_cat.startswith("call_name") and token == "(x":
         return "arg_x"
 
-    if prev_cat == "call_name" and token == "(y":
+    if prev_cat.startswith("call_name") and token == "(y":
         return "arg_y"
 
     if token == ")":
@@ -2201,7 +2206,7 @@ def create_code_roles(prefix_length=24, tokenizer=None, single=False, annotate_f
 
 
         if incl_fvalues:
-            if token_types[-1] == "call_name":
+            if token_types[-1].startswith("call_name"):
                 fname = fillers[-1]
 
                 fparts = batch[fname][index_in_batch].split("_")
@@ -2271,7 +2276,7 @@ def create_code_roles(prefix_length=24, tokenizer=None, single=False, annotate_f
             roles = roles + [token_type]
         else:
             fillers = fillers + words
-            roles = roles + [token_type + "-" + x for x in token_types]
+            roles = roles + [x + "-" + token_type for x in token_types]
 
         fillers = fillers + extra_fillers
         roles = roles + extra_roles

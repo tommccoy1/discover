@@ -6,6 +6,8 @@ count_total = 0
 
 fo = open("logs/aggregated_tpe_accs_ood_whitebox.txt", "w")
 
+all_accs = []
+
 for model in ["tpr", "atomicpair"]:
 
     for task in ["copy"]: 
@@ -92,7 +94,12 @@ for model in ["tpr", "atomicpair"]:
         fo.write("_".join([model, task, role_scheme, "gen3"]) + " <- c(" + ",".join(accs_gen3) + ")\n")
         fo.write("_".join([model, task, role_scheme, "gen4"]) + " <- c(" + ",".join(accs_gen4) + ")\n")
 
+        all_accs = all_accs + ["_".join([model, task, role_scheme, "gen0"]), "_".join([model, task, role_scheme, "gen1"]), "_".join([model, task, role_scheme, "gen2"]), "_".join([model, task, role_scheme, "gen3"]), "_".join([model, task, role_scheme, "gen4"])]
+
     fo.write("\n")
 
+
+fo.write("all_accs <- c(" + ", ".join(all_accs) + ")\n")
+fo.close()
 
 print(count_seen, count_total)

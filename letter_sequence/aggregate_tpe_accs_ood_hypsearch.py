@@ -5,6 +5,7 @@ count_seen = 0
 count_total = 0
 
 fo = open("logs/aggregated_tpe_accs_ood_hypsearch.txt", "w")
+fo_all = open("logs/aggregated_all_tpe_accs_ood_hypsearch.txt", "w")
 
 for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]: 
 
@@ -57,6 +58,7 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
         for index, l21_lambda in enumerate(["0.0", "0.01", "0.001", "0.0001", "0.00001", "0.000001"]):
             if len(accs_gen2[index]) == 5:
                 avg_acc = sum([float(elt) for elt in accs_gen2[index]])/len(accs_gen2[index])
+                fo_all.write("_".join([model, task, role_scheme, l21_lambda]) + "\t" + str(avg_acc) + "\n")
                 if avg_acc > best_acc:
                     best_acc = avg_acc 
                     best_l21_lambda = l21_lambda
@@ -71,6 +73,10 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
         fo.write("_".join([model, task, role_scheme, "gen2"]) + "\t" + str(best_l21_lambda) + "\t" + str(best_acc) + "\n")
 
     fo.write("\n")
+    fo_all.write("\n")
 
 
 print(count_seen, count_total)
+
+fo.close()
+fo_all.close()

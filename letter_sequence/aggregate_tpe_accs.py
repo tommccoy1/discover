@@ -5,8 +5,9 @@ count_seen = 0
 count_total = 0
 
 fo = open("logs/aggregated_tpe_accs.txt", "w")
+all_acc_list = []
 
-for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]: 
+for model in ["mlp", "gru", "transformer_bottleneck", "transformer"]: 
 
     for task in ["copy", "reverse", "interleave", "sort"]:
 
@@ -42,8 +43,13 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
                     accs.append(str(acc))
 
             fo.write("_".join([model, task, role_scheme]) + " <- c(" + ",".join(accs) + ")\n")
+            all_acc_list.append("_".join([model, task, role_scheme]))
 
     fo.write("\n")
+
+
+fo.write("\n")
+fo.write("all_accs <- c(" + ", ".join(all_acc_list) + ")\n")
 
 
 print(count_seen, count_total)

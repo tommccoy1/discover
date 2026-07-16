@@ -18,23 +18,26 @@ for syntax_type in ["const", "dep"]:
             ("Llama-3.1-8B", "1,8,16,24,32", "4096")
             ]:
 
-        test_accs = []
         for layer in layers.split(","):
+            
+            test_accs = []
 
-            total_expected += 1
+            for model_index in range(5):
 
-            test_acc = None
-            filename = "decoder_" + syntax_type + "_" + model + "_" + layer + "_0.log"
-            if filename in os.listdir("logs/"):
-                fi = open("logs/" + filename, "r")
-                for line in fi:
-                    if "Test accuracy:" in line:
-                        test_acc = round(float(line.strip().split()[-1]), 2)
-                        total_seen += 1
-                fi.close()
-            test_accs.append(str(test_acc))
+                total_expected += 1
 
-        fo.write("hidden_decode_acc_" + model + " <- c(" + ", ".join(test_accs) + ")\n")
+                test_acc = None
+                filename = "decoder_" + syntax_type + "_" + model + "_" + layer + "_" + str(model_index) + ".log"
+                if filename in os.listdir("logs/"):
+                    fi = open("logs/" + filename, "r")
+                    for line in fi:
+                        if "Test accuracy:" in line:
+                            test_acc = round(float(line.strip().split()[-1]), 2)
+                            total_seen += 1
+                    fi.close()
+                test_accs.append(str(test_acc))
+
+        fo.write("hidden_decode_acc_" + model + "_" + layer + " <- c(" + ", ".join(test_accs) + ")\n")
 
 
     fo.close()

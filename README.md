@@ -211,6 +211,8 @@ source svo/standardization.sh
 cd svo
 python decoder_scriptwriter.py
 cd ..
+
+# Run 5 times to get 5 seeds
 source svo/hidden_decoder.sh
 cd svo
 
@@ -262,6 +264,8 @@ source list_3_5/standardization.sh
 cd list_3_5
 python decoder_scriptwriter.py
 cd ..
+
+# Run 5 times to get 5 seeds
 source list_3_5/hidden_decoder.sh
 
 
@@ -316,6 +320,8 @@ source complex/standardization.sh
 cd complex
 python decoder_scriptwriter.py
 cd ..
+
+# Run 5 times to get 5 seeds
 source complex/hidden_decoder.sh
 
 
@@ -360,6 +366,8 @@ python extract_syntactic_encodings.py
 cd complex
 python decoder_scriptwriter_syntactic.py
 cd ..
+
+# Run 5 times to get 5 seeds
 source complex/hidden_decoder_syntactic.sh
 
 
@@ -429,13 +437,15 @@ source list_5_5/standardization_ood_split.sh
 cd list_5_5/
 python decoder_scriptwriter.py
 cd ..
+
+# Run 5 times to get 5 seeds
 source list_5_5/hidden_decoder.sh
 
 # Results will be in logs/aggregated_hidden_decoder_accs.txt 
 python aggregate_decoder_acc.py
 ```
 
-5. Run a hypothesis search for the L21 lambda hyperparameter
+5. Run a hyperparameter search for the L21 lambda hyperparameter
 ```
 cd list_5_5
 python decompose_scriptwriter_l21.py
@@ -497,6 +507,8 @@ source conj/standardization_oodsameverb.sh
 cd conj/
 python decoder_scriptwriter.py
 cd ..
+
+# Run 5 times to get 5 seeds
 source conj/hidden_decoder.sh
 ```
 
@@ -677,12 +689,51 @@ python aggregate_intervention_acc.py
 cd arithmetic_3
 python dataset_generation.py
 python add_instructions.py
+cd ../
 ```
 
-2. Decompose LLM
+2. Decompose LLM (run 5 times to get 5 seeds)
 ```
 source arithmetic_3/decompose.sh
 ```
+
+3. Generate OOD dataset
+```
+cd arithmetic_3/
+python dataset_generation_ood.py
+python add_instructions_ood.py
+cd ../
+```
+
+4. Do a hyperparameter search over the regularizaton lambda (run each just once; this has two scripts because we ran a follow-up to further narrow down the optimal hyperparameter after seeing the initial results) 
+```
+source arithmetic_3/decompose_ood_search.sh
+source arithmetic_3/decompose_ood_search_second.sh 
+```
+
+5. Decompose LLM on OOD examples (run 5 times to get 5 seeds; note that this script builds in the result of our hyperparameter search in the previous step)
+```
+source arithmetic_3/decompose_ood.sh
+```
+
+
+6. Generate interventions
+```
+cd arithmetic/
+python intervention_generation_content.py
+python intervention_generation_negmove.py
+python intervention_generation_numberswap.py
+python add_instructions_interventions.py
+python intervention_scriptwriter.py 
+```
+
+7. Run interventions
+```
+cd ..
+source arithmetic/interventions.sh
+```
+
+
 
 
 
@@ -693,11 +744,48 @@ source arithmetic_3/decompose.sh
 cd logic_1hop
 python dataset_generation.py
 python add_instructions.py
+cd ../
 ```
 
-2. Decompose LLM
+2. Decompose LLM (run 5 times to get 5 seeds)
 ```
 source logic_1hop/decompose.sh
+```
+
+
+3. Generate OOD dataset
+```
+cd logic_1hop/
+python dataset_generation_ood.py
+python add_instructions_ood.py
+cd ../
+```
+
+4. Do a hyperparameter search over the regularizaton lambda (run each just once; this has two scripts because we ran a follow-up to further narrow down the optimal hyperparameter after seeing the initial results)
+```
+source logic_1hop/decompose_ood_search.sh
+source arithmetic_3/decompose_ood_search_second.sh 
+```
+
+5. Decompose LLM on OOD examples (run 5 times to get 5 seeds; note that this script builds in the result of our hyperparameter search in the previous step)
+```
+source logic_1hop/decompose_ood.sh
+```
+
+6. Generate interventions
+```
+cd logic_1hop/
+python intervention_generation_content.py
+python intervention_generation_function.py
+python intervention_generation_nounswap.py
+python add_instructions_interventions.py
+python intervention_scriptwriter.py 
+```
+
+7. Run interventions
+```
+cd ..
+source logic_1hop/interventions.sh
 ```
 
 
@@ -710,11 +798,237 @@ source logic_1hop/decompose.sh
 cd code_function/
 python dataset_generation.py
 python add_instructions.py
+cd ../
 ```
 
-2. Decompose LLM
+2. Decompose LLM (run 5 times to get 5 seeds)
 ```
 source code_function/decompose.sh
 ```
+
+
+3. Generate OOD dataset
+```
+cd code_function/
+python dataset_generation_ood.py
+python add_instructions_ood.py
+cd ../
+```
+
+4. Do a hyperparameter search over the regularizaton lambda (run just once)
+```
+source code_function/decompose_ood_search.sh
+```
+
+5. Decompose LLM on OOD examples (run 5 times to get 5 seeds; note that this script builds in the result of our hyperparameter search in the previous step)
+```
+source code_function/decompose_ood.sh
+```
+
+6. Generate interventions
+```
+cd code_function/
+python intervention_generation_contentlist.py
+python intervention_generation_contentaffix.py
+python intervention_generation_contentrep.py
+python intervention_generation_contentarg.py
+python intervention_generation_contentcall.py
+python intervention_generation_listmove.py
+python intervention_generation_singlevarswap.py
+python add_instructions_interventions.py
+python intervention_scriptwriter.py 
+python intervention_scriptwriter_single.py
+```
+
+7. Run interventions
+```
+cd ..
+source code_function/interventions.sh
+source code_function/interventions_single.sh
+```
+
+
+
+
+
+
+### Passivization
+
+1. Generate dataset
+```
+cd passive/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+```
+
+2. Decompose LLM (run 5 times to get 5 seeds)
+```
+source passive/decompose.sh
+```
+
+
+3. Generate OOD dataset
+```
+cd passive/
+python dataset_generation_ood.py
+python add_instructions_ood.py
+cd ../
+```
+
+4. Do a hyperparameter search over the regularizaton lambda (run just once)
+```
+source passive/decompose_ood_search.sh
+```
+
+5. Decompose LLM on OOD examples (run 5 times to get 5 seeds; note that this script builds in the result of our hyperparameter search in the previous step)
+```
+source passive/decompose_ood.sh
+```
+
+
+6. Generate interventions
+```
+cd passive/
+python intervention_generation_content.py
+python intervention_generation_adjmove.py
+python intervention_generation_ppmove.py
+python intervention_generation_rcmove.py
+python intervention_generation_rcargmove.py
+python intervention_generation_illformed.py
+python add_instructions_interventions.py
+python intervention_scriptwriter.py 
+```
+
+7. Run interventions
+```
+cd ..
+source subjaux/interventions.sh
+```
+
+
+
+
+
+
+### Tense reinflection
+
+1. Generate dataset
+```
+cd tense/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+```
+
+2. Decompose LLM (run 5 times to get 5 seeds)
+```
+source tense/decompose.sh
+```
+
+3. Generate OOD dataset
+```
+cd tense/
+python dataset_generation_ood.py
+python add_instructions_ood.py
+cd ../
+```
+
+4. Do a hyperparameter search over the regularizaton lambda (run just once)
+```
+source tense/decompose_ood_search.sh
+```
+
+5. Decompose LLM on OOD examples (run 5 times to get 5 seeds; note that this script builds in the result of our hyperparameter search in the previous step)
+```
+source subjaux/decompose_ood.sh
+```
+
+
+6. Generate interventions
+```
+cd tense/
+python intervention_generation_content.py
+python intervention_generation_content1change.py
+python intervention_generation_content2change.py
+python intervention_generation_adjmove.py
+python intervention_generation_ppmove.py
+python intervention_generation_rcmovekeep.py
+python intervention_generation_rcmoveswap.py
+python intervention_generation_rcargmovekeep.py
+python intervention_generation_rcargmoveswap.py
+python intervention_generation_illformed.py
+python add_instructions_interventions.py
+python intervention_scriptwriter.py 
+```
+
+7. Run interventions
+```
+cd ..
+source tense/interventions.sh
+```
+
+
+
+
+### Subject-auxiliary inversion
+
+1. Generate dataset
+```
+cd subjaux/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+```
+
+2. Decompose LLM (run 5 times to get 5 seeds)
+```
+source subjaux/decompose.sh
+```
+
+
+3. Generate OOD dataset
+```
+cd subjaux/
+python dataset_generation_ood.py
+python add_instructions_ood.py
+cd ../
+```
+
+4. Do a hyperparameter search over the regularizaton lambda (run just once)
+```
+source subjaux/decompose_ood_search.sh
+```
+
+5. Decompose LLM on OOD examples (run 5 times to get 5 seeds; note that this script builds in the result of our hyperparameter search in the previous step)
+```
+source subjaux/decompose_ood.sh
+```
+
+
+6. Generate interventions
+```
+cd subjaux/
+python intervention_generation_content.py
+python intervention_generation_adjmove.py
+python intervention_generation_ppmove.py
+python intervention_generation_rcmove.py
+python intervention_generation_rcargmove.py
+python add_instructions_interventions.py
+python intervention_scriptwriter.py 
+```
+
+7. Run interventions
+```
+cd ..
+source subjaux/interventions.sh
+```
+
+
+
+
+
+
+
 
 

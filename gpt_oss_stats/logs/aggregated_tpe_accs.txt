@@ -1,0 +1,38 @@
+arithmetic_3_bow_prefix <- c(0.052, 0.051, 0.051, 0.053, 0.051)
+arithmetic_3_biself_prefix <- c(0.317, 0.315, 0.316, 0.319, 0.318)
+arithmetic_3_biall_prefix <- c(0.767, 0.761, 0.769, 0.769, 0.767)
+arithmetic_3_specific_single <- c(0.532, 0.53, 0.531, 0.529, 0.532)
+arithmetic_3_specific_bi <- c(0.94, 0.945, 0.938, 0.939, 0.941)
+
+logic_1hop_bow_prefix <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+logic_1hop_biself_prefix <- c(0.096, 0.085, 0.104, 0.078, 0.107)
+logic_1hop_biall_prefix <- c(0.504, 0.531, 0.525, 0.545, 0.534)
+logic_1hop_specific_single <- c(0.22, 0.215, 0.225, 0.214, 0.215)
+logic_1hop_specific_bi <- c(0.755, 0.748, 0.703, 0.767, 0.774)
+
+code_function_bow_prefix <- c(0.0, 0.0, 0.001, 0.0, 0.0)
+code_function_biself_prefix <- c(0.105, 0.109, 0.106, 0.103, 0.108)
+code_function_biall_prefix <- c(0.719, 0.721, 0.715, 0.712, 0.711)
+code_function_specific_single <- c(0.748, 0.745, 0.755, 0.747, 0.75)
+code_function_specific_bi <- c(0.992, 0.993, 0.994, 0.992, 0.992)
+
+passive_bow_prefix <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+passive_biself_prefix <- c(0.157, 0.16, 0.159, 0.163, 0.159)
+passive_biall_prefix <- c(0.858, 0.852, 0.838, 0.853, 0.849)
+passive_specific_single <- c(0.355, 0.346, 0.363, 0.356, 0.366)
+passive_specific_bi <- c(0.936, 0.942, 0.936, 0.944, 0.93)
+
+tense_bow_prefix <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+tense_biself_prefix <- c(0.332, 0.34, 0.328, 0.337, 0.325)
+tense_biall_prefix <- c(0.931, 0.923, 0.934, 0.931, 0.926)
+tense_specific_single <- c(0.316, 0.317, 0.315, 0.321, 0.316)
+tense_specific_bi <- c(0.975, 0.975, 0.978, 0.977, 0.978)
+
+subjaux_bow_prefix <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+subjaux_biself_prefix <- c(0.419, 0.417, 0.399, 0.404, 0.416)
+subjaux_biall_prefix <- c(0.916, 0.914, 0.919, 0.926, 0.926)
+subjaux_specific_single <- c(0.465, 0.456, 0.454, 0.457, 0.453)
+subjaux_specific_bi <- c(0.972, 0.974, 0.972, 0.973, 0.976)
+
+all_accs <- c(arithmetic_3_bow_prefix, arithmetic_3_biself_prefix, arithmetic_3_biall_prefix, arithmetic_3_specific_single, arithmetic_3_specific_bi, logic_1hop_bow_prefix, logic_1hop_biself_prefix, logic_1hop_biall_prefix, logic_1hop_specific_single, logic_1hop_specific_bi, code_function_bow_prefix, code_function_biself_prefix, code_function_biall_prefix, code_function_specific_single, code_function_specific_bi, passive_bow_prefix, passive_biself_prefix, passive_biall_prefix, passive_specific_single, passive_specific_bi, tense_bow_prefix, tense_biself_prefix, tense_biall_prefix, tense_specific_single, tense_specific_bi, subjaux_bow_prefix, subjaux_biself_prefix, subjaux_biall_prefix, subjaux_specific_single, subjaux_specific_bi)
+

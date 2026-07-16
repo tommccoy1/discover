@@ -78,6 +78,7 @@ arithmetic_3/data/
 arithmetic_3/logs/
 arithmetic_3/weights/
 arithmetic_3/base_sentences/
+saved_arithmetic_3/
 logic_1hop/logs/
 logic_1hop/data/
 logic_1hop/weights/

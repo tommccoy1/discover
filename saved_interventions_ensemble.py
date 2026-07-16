@@ -24,12 +24,39 @@ from training import *
 import argparse
 from discover_argparser import discover_parser
 
+
+
+# Format of the intervention files:
+# 1. In the simplest case, the interventions are just changing a filler. This will
+#    be indicated with pairs like fr_pairs_old=(DUMMY,artist), fr_pairs_new=(DUMMY,sailor).
+#    This means: In any filler role pair in which "artist" is the filler, change it to 
+#    "sailor" (DUMMY stands for the role, meaning that we ignore what the role is).
+#    These use the command-line argument --intervention_all_bidirectional (or, if we're doing
+#    a constrained version, --intervention_other_bidirectional --intervention_no_check_tpr or
+#    --intervention_self_bidirectional --intervention_no_check_tpr)
+# 2. In other cases, a role-filler pair is being changed. This will be indicated with
+#    pairs like fr_pairs_old=(subj_adj,famous), fr_pairs_new=(subj_rc_subj_pp_adj,famous). All
+#    changes will be made required to change one filler-role pair to another (since the roles are
+#    assumed to be bidirectional, this is complex because the roles to be replaced, such as "subj_adj",
+#    are unidirectional, and we need to revise any bidirectional role that contains this role as one
+#    of its parts. These use the command-line argument --intervention_all_bidirectionalspec (or, if we're
+#    doing a constrained version, --intervention_other_bidirectionalspec --intervention_no_check_tpr or
+#    --intervention_self_bidirectionalspec --intervention_no_check_tpr
+# 3. Sometimes multiple filler-role pairs are to be changed, in which case they are separated by semicolons
+#    E.g., fr_pairs_old=(obj_pp_p,next);(obj_pp_p,to);(obj_pp_det,the);(obj_pp_pobj,reporter)
+#          fr_pairs_new=(subj_pp_p,next);(subj_pp_p,to);(subj_pp_det,the);(subj_pp_pobj,reporter)
+
+
+
+
+
 # Load arguments
 parser = argparse.ArgumentParser(parents=[discover_parser], description="Arguments governing model architectures and training")
 
 args = parser.parse_args()
 
 random_seed = args.random_seed
+log_suffix = args.log_suffix
 
 if args.json_args is not None:
     with open(args.json_args, 'rt') as f:
@@ -37,9 +64,10 @@ if args.json_args is not None:
         copy_args.__dict__.update(json.load(f))
         args = parser.parse_args(namespace=copy_args)
 
-# So that the random seed is not restricted to be the same
-# as in the loaded args
+# So that the random seed and log suffix are not restricted to be
+# the same as in the loaded args
 args.random_seed = random_seed
+args.log_suffix = log_suffix
 
 random.seed(args.random_seed)
 np.random.seed(args.random_seed)
@@ -58,16 +86,16 @@ else:
 
 
 # Create filenames for saving logs and weights
-savename = "tpe_ensemble_" + args.llm_name + "_" + args.discover_role_scheme + "_" + str(args.discover_emb_size) + "_" + str(args.discover_role_emb_size)
-if args.analogy_foil is not None:
-    log_name = args.log_dir + savename  + "_replace_" + args.analogy_type + "-" + args.analogy_foil + ".log"
+savename = "tpe_ensemble_" + args.llm_name + "_" + args.discover_role_scheme + args.log_suffix
+if args.intervention_foil is not None:
+    log_name = args.log_dir + savename  + "_replace_" + args.intervention_type + "-" + args.intervention_foil + ".log"
 else:
-    log_name = args.log_dir + savename  + "_replace_" + args.analogy_type + ".log"
-if args.analogy_all_bidirectionalspec or args.analogy_all_bidirectional:
+    log_name = args.log_dir + savename  + "_replace_" + args.intervention_type + ".log"
+if args.intervention_all_bidirectionalspec or args.intervention_all_bidirectional:
     log_name = log_name.replace("replace", "replaceall")
-elif args.analogy_self_bidirectionalspec or args.analogy_self_bidirectional:
+elif args.intervention_self_bidirectionalspec or args.intervention_self_bidirectional:
     log_name = log_name.replace("replace", "replaceself")
-elif args.analogy_other_bidirectionalspec or args.analogy_other_bidirectional:
+elif args.intervention_other_bidirectionalspec or args.intervention_other_bidirectional:
     log_name = log_name.replace("replace", "replaceother")
 save_model_name = args.weight_dir + savename + ".weights"
 
@@ -116,15 +144,15 @@ train_set = EnsembleDataLoader(prefix + ".train", args.batch_size, stream=True, 
 valid_set = EnsembleDataLoader(prefix + ".valid", args.batch_size, stream=True, batches_per_buffer=1, shuffle=True, headers=True, encoding_model=llm_model, tokenizer=tokenizer, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
 test_set = EnsembleDataLoader(prefix + ".test", 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
 
-analogy_set = EnsembleDataLoader(args.data_dir + "analogies." + args.analogy_type, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
-analogy_eval_set = EnsembleDataLoader(args.data_dir + "analogies_eval." + args.analogy_type, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
+intervention_set = EnsembleDataLoader(args.data_dir + "interventions." + args.intervention_type, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
+intervention_eval_set = EnsembleDataLoader(args.data_dir + "interventions_eval." + args.intervention_type, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
 
-if args.analogy_foil is not None:
-    analogy_foil_set = EnsembleDataLoader(args.data_dir + "analogies." + args.analogy_foil, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
-    analogy_foil_eval_set = EnsembleDataLoader(args.data_dir + "analogies_eval." + args.analogy_foil, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
+if args.intervention_foil is not None:
+    intervention_foil_set = EnsembleDataLoader(args.data_dir + "interventions." + args.intervention_foil, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
+    intervention_foil_eval_set = EnsembleDataLoader(args.data_dir + "interventions_eval." + args.intervention_foil, 1, stream=True, batches_per_buffer=1, shuffle=False, headers=True, encoding_model=llm_model, tokenizer=tokenizer, discover_batch_size=1000, add_space=args.add_space, prefix_length=args.prefix_length, suffix_length=args.suffix_length)
 else:
-    analogy_foil_set = [None] * 1000
-    analogy_foil_eval_set = [None] * 1000
+    intervention_foil_set = [None] * 1000
+    intervention_foil_eval_set = [None] * 1000
 
 
 
@@ -171,11 +199,11 @@ valid_set.mean_vector_list = mean_vector_list
 valid_set.stddev_vector_list = stddev_vector_list
 test_set.mean_vector_list = mean_vector_list
 test_set.stddev_vector_list = stddev_vector_list
-analogy_set.mean_vector_list = mean_vector_list
-analogy_set.stddev_vector_list = stddev_vector_list
-if args.analogy_foil is not None:
-    analogy_foil_set.mean_vector_list = mean_vector_list
-    analogy_foil_set.stddev_vector_list = stddev_vector_list
+intervention_set.mean_vector_list = mean_vector_list
+intervention_set.stddev_vector_list = stddev_vector_list
+if args.intervention_foil is not None:
+    intervention_foil_set.mean_vector_list = mean_vector_list
+    intervention_foil_set.stddev_vector_list = stddev_vector_list
 
 tpe_ensemble.load_state_dict(torch.load(save_model_name))
 tpe_ensemble.eval()
@@ -195,54 +223,53 @@ def halve_role(role):
         parts = role[2:]
     else:
         parts = role
-    parts = parts.split("_")
-    first_half = parts[:len(parts)//2]
-    return "_".join(first_half)
+    parts = parts.split("-")
+    first_half = parts[0]
+    return first_half
 
 
+def split_role(role):
+    if role.startswith("0_"):
+        role = role[2:]
+
+    parts = role.split("-")
+    if len(parts) != 2:
+        logging.info("Invalid role: " + role)
+        15/0
+
+    return parts[0], parts[1]
+
+# tpe_3 was chosen arbitrarily - any TPE would work, since
+# they all use the same role scheme
 all_roles = tpe_ensemble.tpe_3.seq2roles.role_token2idx
 atomic_roles = {}
 for role in all_roles:
     halved_role = halve_role(role)
-    if role == "0_" + halved_role + "_" + halved_role:
+    if role == "0_" + halved_role + "-" + halved_role:
         atomic_roles[halved_role] = 1
 
-role_splits = {}
-for complete_role in all_roles:
-    if complete_role in ["<PAD>", "<SOS>", "<EOS>"]:
-        continue
-    for r1 in atomic_roles:
-        for r2 in atomic_roles:
-            if complete_role == "0_" + r1 + "_" + r2:
-                if complete_role in role_splits:
-                    logging.info("COLLISION: " + str(complete_role) + " " + str(role_splits[complete_role]) + " " + str(r1) + " " + str(r2))
-                    15/0
-                role_splits[complete_role] = [r1, r2]
-    if complete_role not in role_splits:
-        logging.info("NONE FOUND\t" + complete_role)
-        15/0
 
 
 
-total_analogies = 0
-total_analogies_correct = 0
-total_tpe_analogies_correct = 0
-total_llm_correct = 0
-total_llm_correct_eval = 0
-total_tpe_correct = 0
-total_tpe_agreement = 0
-total_tpe_correct_eval = 0
-total_tpe_agreement_eval = 0
-total_analogies_agreement = 0
-total_tpe_analogies_agreement = 0
-total_replace_correct = 0
-total_replace_agreement = 0
+total_interventions = 0                 # Total number of interventions in dataset
+total_interventions_correct = 0         # Total number of intervention examples with the correct answer when starting with the LLM encoding and adding/subtracting targeted TPE pairs
+total_tpe_interventions_correct = 0     # Total number of intervention examples with the correct answer when starting with the TPE encoding and adding/subtracting targeted TPE pairs 
+total_llm_correct = 0                   # Total number of examples where the LLM gives the right answer on the original, unmodified prompt
+total_llm_correct_eval = 0              # Total number of examples where the LLM gives the right answer on the original, unmodified prompt that should result from the intervention
+total_tpe_correct = 0                   # Total number of examples where the LLM gives the right answer on the original, unmodified prompt when fed the TPE approximation of its hidden states
+total_tpe_agreement = 0                 # Total number of examples where the LLM gives the same answer on the original, unmodified prompt when fed the TPE approximation of its hidden states or its actual hidden states
+total_tpe_correct_eval = 0              # Total number of examples where the LLM gives the right answer when fed the TPE approximation of its hidden states for the prompt that should result from the intervention
+total_tpe_agreement_eval = 0            # Total number of examples where the LLM gives the same answer when fed its own hidden states or the TPE approximation of its hidden states for the prompt that should result from the intervention
+total_interventions_agreement = 0       # Total number of examples where the LLM gives the same answer when fed its own hidden states or the result of doing a TPE intervention on its hidden states
+total_tpe_interventions_agreement = 0   # Total number of examples where the LLM gives the same answer when fed a TPE approximation of its own hidden states or when fed its own hidden states for the eval
+total_replace_correct = 0               # Total number of times when replacing the LLM hidden states with the "add" TPE pairs results in the correct answer
+total_replace_agreement = 0             # Total number of times when replacing the LLM hidden states with the "add" TPE pairs results in the same answer that the LLM itself gets on the prompt that should result from interventions
 
-if args.analogy_foil is not None:
-    total_llm_correct_foil = 0
-    total_llm_correct_eval_foil = 0
-    total_analogies_correct_foil = 0
-    total_analogies_agreement_foil = 0
+if args.intervention_foil is not None:
+    total_llm_correct_foil = 0              # Total number of examples where the LLM gives the right answer on the original, unmodified foil prompt
+    total_llm_correct_eval_foil = 0         # Total number of examples where the LLM gives the right answer on the prompt that should result from intervening on the foil prompt
+    total_interventions_correct_foil = 0    # Total number of exampels where the LLM gives the right answer when starting with the foil prompt and then adding/subtracting targeted TPE pairs
+    total_interventions_agreement_foil = 0 # Total number of exampels where the LLM gives the same answer when starting with the foil prompt and then adding/subtracting targeted TPE pairs, vs when using its own hidden states for the prompt that results from the intervention
 
 
 def get_fr_string(orig_f, orig_r, to_add_f, to_add_r, to_subtract_f, to_subtract_r):
@@ -272,7 +299,7 @@ def get_fr_string(orig_f, orig_r, to_add_f, to_add_r, to_subtract_f, to_subtract
 
 
 index = 0
-for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enumerate(zip(analogy_set, analogy_eval_set, analogy_foil_set, analogy_foil_eval_set)):
+for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enumerate(zip(intervention_set, intervention_eval_set, intervention_foil_set, intervention_foil_eval_set)):
 
     indices_to_replace = {}
 
@@ -285,32 +312,49 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
     fillers_eval, role_lists_eval = tpe_ensemble.tpe_3.seq2roles.assign_roles_batch(examples_eval[11])
 
 
-    #new_answer_str  new_answer      fr_pairs_old    fr_pairs_new
+    # Headers in each example: new_answer_str  new_answer      fr_pairs_old    fr_pairs_new
     fr_pairs_old = examples[0]["fr_pairs_old"][0].split(";")
     fr_pairs_new = examples[0]["fr_pairs_new"][0].split(";")
     fr_replacements = list(zip(fr_pairs_old, fr_pairs_new))
+    #fr_pairs_old = ["(obj_pp_p,near)", "(obj_pp_det,the)", "(obj_pp_pobj,tutors)"]   
+    #fr_pairs_new = ["(subj_pp_p,near)", "(subj_pp_det,the)", "(subj_pp_pobj,tutors)"]
+    #fr_replacements = [("(obj_pp_p,near)", "(subj_pp_p,near)"), ("(obj_pp_det,the)", "(subj_pp_det,the)"), ("(obj_pp_pobj,tutors)", "(subj_pp_pobj,tutors)")]
     fr_replacements_processed = []
     max_n_replacements = -1
     for old, new in fr_replacements:
         
+        # old, new = ("(obj_pp_p,near)", "(subj_pp_p,near)")
+        # old = ("obj_pp_p", "near")
+
         old_fr_pairs = old.replace("(", "").replace(")", "").split("&")
         old_fr_pairs_tuples = [elt.split(",") for elt in old_fr_pairs]
         
         new_fr_pairs = new.replace("(", "").replace(")", "").split("&")
         new_fr_pairs_tuples = [elt.split(",") for elt in new_fr_pairs]
 
+        # ([("obj_pp_p","near")], [("subj_pp_p","near")])
         fr_replacements_processed.append((old_fr_pairs_tuples, new_fr_pairs_tuples))
+
+        # fr_replacements_processed = [([("obj_pp_p","near")], [("subj_pp_p","near")]), 
+        #                              ([("obj_pp_det", "the")], [("subj_pp_det", "the")]),
+        #                              ([("obj_pp_pobj", "tutors")], [("subj_pp_pobj", "tutors")])]
+
 
         n_replacements = len(old_fr_pairs)
         if n_replacements > max_n_replacements:
             max_n_replacements = n_replacements+50
 
+        
+    # hidden_list[0].shape[1] is the batch size
     fillers_to_subtract = [[0]*max_n_replacements for _ in range(hidden_list[0].shape[1])]
     roles_to_subtract = [[0]*max_n_replacements for _ in range(hidden_list[0].shape[1])]
 
     fillers_to_add = [[0]*max_n_replacements for _ in range(hidden_list[0].shape[1])]
     roles_to_add = [[0]*max_n_replacements for _ in range(hidden_list[0].shape[1])]
 
+    # For debugging purposes: Here, we construct the full set of filler/role pairs
+    # that should be present. Then we can check if the filler/role pairs that we
+    # are swapping in and out should change the original prompt to the target one
     target_fr_combos = {}
     for fr_index, (filler_eval_list, role_eval_list) in enumerate(zip(fillers_eval, role_lists_eval[0])):
         fillers_eval = [tpe_ensemble.tpe_3.seq2roles.filler_idx2token[str(elt)] for elt in filler_eval_list]
@@ -326,14 +370,11 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         target_fr_combos[full_fr_list_target] = 1
 
    
-    #print(fr_replacements_processed)
+    # We iterate over each token and figure out whether the fillers and roles present 
+    # in that token necessitate modifying anything
     for fr_index, (filler_list, role_list) in enumerate(zip(fillers, role_lists[0])):
         fillers = [tpe_ensemble.tpe_3.seq2roles.filler_idx2token[str(elt)] for elt in filler_list]
         roles = [tpe_ensemble.tpe_3.seq2roles.role_idx2token[str(elt)] for elt in role_list]
-
-        #print(fillers)
-        #print(roles)
-        #print("")
 
         pairs = list(zip(roles, fillers))
         pairs_no_pad = []
@@ -345,46 +386,37 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         padded_add_roles = []
         padded_subtract_fillers = []
         padded_subtract_roles = []
-        #print("RECORDING")
-        #for pair in pairs:
-        #    print(pair[0], pair[1])
-        #print("")
 
-        #fr_replacements_processed = [([['0__value0', 'Y'], ['0_var_id', 'z']], [['0__value0', 'D'], ['0_var_id', 'z']])]
-        #fr_replacement =            ([['0__value0', 'Y'], ['0_var_id', 'z']], [['0__value0', 'D'], ['0_var_id', 'z']])
-        #fr_replacement[0] =         [['0__value0', 'Y'], ['0_var_id', 'z']]
-        
-        if args.analogy_all_bidirectional:
-            # Assume there's only one basic one being replaced
+        # fr_replacements_processed = [([("obj_pp_p","near")], [("subj_pp_p","near")]), 
+        #                              ([("obj_pp_det", "the")], [("subj_pp_det", "the")]),
+        #                              ([("obj_pp_pobj", "tutors")], [("subj_pp_pobj", "tutors")])]
+
+
+
+        if args.intervention_all_bidirectional:
+            # Assume there's only one basic filler/role pair being replaced
+            # Replace all filler/role pairs that contain the filler to be
+            #   replaced, at all positions
             fr_replacement = fr_replacements_processed[0]
             r_to_replace, f_to_replace = fr_replacement[0][0]
             r_to_use, f_to_use = fr_replacement[1][0]
             for pair_r, pair_f in pairs:
                 # Don't bother with roles, just assume filler uniqueness
                 if pair_f == f_to_replace:
-                #if pair_r.startswith("0_" + r_to_replace + "_") and pair_f == f_to_replace:
                     padded_subtract_fillers += [f_to_replace]
                     padded_subtract_roles += [pair_r]
                     padded_add_fillers += [f_to_use]
                     padded_add_roles += [pair_r]
 
-            #print(fillers)
-            #print(roles)
-            #print(padded_subtract_fillers)
-            #print(padded_subtract_roles)
-            #print(padded_add_fillers)
-            #print(padded_add_roles)
-            #print("")
-
-        elif args.analogy_self_bidirectional:
+        elif args.intervention_self_bidirectional:
             # Assume there's only one basic one being replaced
+            # Only replace at the indices where the filler in question is the token
             fr_replacement = fr_replacements_processed[0]
             r_to_replace, f_to_replace = fr_replacement[0][0]
             r_to_use, f_to_use = fr_replacement[1][0]
             for pair_r, pair_f in pairs_no_pad[-1:]:
                 # Don't bother with roles, just assume filler uniqueness
                 if pair_f == f_to_replace:
-                #if pair_r.startswith("0_" + r_to_replace + "_") and pair_f == f_to_replace:
                     padded_subtract_fillers += [f_to_replace]
                     padded_subtract_roles += [pair_r]
                     padded_add_fillers += [f_to_use]
@@ -392,145 +424,156 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
                     indices_to_replace[fr_index] = 1
 
-            #print(fillers)
-            #print(roles)
-            #print(padded_subtract_fillers)
-            #print(padded_subtract_roles)
-            #print(padded_add_fillers)
-            #print(padded_add_roles)
-            #print("")
 
-
-        elif args.analogy_other_bidirectional:
+        elif args.intervention_other_bidirectional:
             # Assume there's only one basic one being replaced
+            # Only replace at the indices where the filler in question is the token
+            # (i.e., the opposite of intervention_self_bidirectional)
             fr_replacement = fr_replacements_processed[0]
             r_to_replace, f_to_replace = fr_replacement[0][0]
             r_to_use, f_to_use = fr_replacement[1][0]
             for pair_r, pair_f in pairs_no_pad[:-1]:
                 # Don't bother with roles, just assume filler uniqueness
                 if pair_f == f_to_replace:
-                #if pair_r.startswith("0_" + r_to_replace + "_") and pair_f == f_to_replace:
                     padded_subtract_fillers += [f_to_replace]
                     padded_subtract_roles += [pair_r]
                     padded_add_fillers += [f_to_use]
                     padded_add_roles += [pair_r]
         
-        elif args.analogy_all_bidirectionalspec or args.analogy_self_bidirectionalspec or args.analogy_other_bidirectionalspec: 
-            # THIS ONE IS VERIFIED
+        elif args.intervention_all_bidirectionalspec or args.intervention_self_bidirectionalspec or args.intervention_other_bidirectionalspec: 
+            
+            # This segment covers trickier cases where we are not just changing fillers but also
+            # roles (or changing just the role but not the filler).
+            # It's trickier for two reasons:
+            # - We are working with bidirectional role schemes, where we want to change
+            #   any role that contains the role to be replaced as one of its halves
+            # - Changing the roles might change the position of something in such a way
+            #   that some positions that included the role will no longer have it,
+            #   while other places will contain an entirely new role
 
+            # fr_replacements_processed = [([("obj_pp_p","near")], [("subj_pp_p","near")]), 
+            #                              ([("obj_pp_det", "the")], [("subj_pp_det", "the")]),
+            #                              ([("obj_pp_pobj", "tutors")], [("subj_pp_pobj", "tutors")])]
+
+
+            # all_pairs_to_replace = [["obj_pp_p", "subj_pp_p"], ["obj_pp_det", "subj_pp_det"], ["obj_pp_pobj", "subj_pp_pobj"]]
             all_pairs_to_replace = [[fr_replacement[0][0][0], fr_replacement[1][0][0]] for fr_replacement in fr_replacements_processed]
             all_roles_to_replace = {}
             for elt1, elt2 in all_pairs_to_replace:
-                all_roles_to_replace[elt1.split("/")[0]] = elt2.split("/")[0]
+                all_roles_to_replace[elt1] = elt2
+
+            # all_roles_to_replace["obj_pp_p"] = "subj_pp_p"
+
+
             for fr_replacement in fr_replacements_processed:
-                   
+                #fr_replacement = ([("obj_pp_p","near")], [("subj_pp_p","near")])
+                  
+                # Tells us what the role of the curent token is
                 halved_role = halve_role(pairs_no_pad[-1][0])
                 replacement_halved_role = None
+
+                # replace_roles = ["obj_pp_p", "obj_pp_det", "obj_pp_pobj"]
                 replace_roles = [elt[0][0][0] for elt in fr_replacements_processed]
-                #([['0__value0', 'Y'], ['0_var_id', 'z']], [['0__value0', 'D'], ['0_var_id', 'z']])
-                #print("halving", halved_role, replace_roles)
+                
                 if halved_role in replace_roles:
                     halved_role_index = replace_roles.index(halved_role)
                     replacement_halved_role = fr_replacements_processed[halved_role_index][1][0][0]
 
                 # Assume there's only one basic one being replaced
-                #fr_replacement = fr_replacements_processed[0]
                 r_to_replace, f_to_replace = fr_replacement[0][0]
                 r_to_use, f_to_use = fr_replacement[1][0]
+                # r_to_replace, f_to_replace = ("obj_pp_p","near")
+                # r_to_use, f_to_use = ("subj_pp_p","near")
 
 
-                for pair_r, pair_f in pairs:
-                    if "_" not in pair_r:
+                for pair_r, pair_f in pairs: # Iterate over the pairs in the current token
+                    if "_" not in pair_r: 
                         continue
 
-                    if args.analogy_self_bidirectionalspec:
+                    if args.intervention_self_bidirectionalspec:
                         # These are exclusively non-self changes
                         continue
 
-                    pair_r_r1, pair_r_r2 = role_splits[pair_r]
-                    #print("XYZ", pair_r_r1, pair_r_r2, r_to_replace, pair_f, f_to_replace, pair_r_r1 == r_to_replace.split("/")[0], pair_f == f_to_replace, pair_r != "0_" + r_to_replace.split("/")[0] + "_" + r_to_replace.split("/")[0])
-                    #print("XYZ", pair_f)
-                    #print("XYZ", r_to_replace)
-                    #if pair_r.startswith("0_" + r_to_replace + "_") and pair_f == f_to_replace and pair_r != "0_" + r_to_replace + "_" + r_to_replace: SOFA
-                    if pair_r_r1 == r_to_replace.split("/")[0] and pair_f == f_to_replace and pair_r != "0_" + r_to_replace.split("/")[0] + "_" + r_to_replace.split("/")[0]:
-                        #print("FOUND ONE", pair_r_r1, pair_r_r2, r_to_replace)
+                    # pair_r_r1 = earlier token's role
+                    # pair_r_r2 = current token's role
+                    pair_r_r1, pair_r_r2 = split_role(pair_r)
+                    if pair_r_r1 == r_to_replace and pair_f == f_to_replace and pair_r != "0_" + r_to_replace + "-" + r_to_replace:
+                        # A preceding token contains a role-filler pair that should be replaced
+                        # (Not the current token - that's ruled out by pair_r != "0_" + r_to_replace + "-" + r_to_replace)
+                        # (This is why this part of the code is only non-self replacements)
 
                         if r_to_use != "DUMMY":
-                            #candidate_role = pair_r.replace(r_to_replace, r_to_use) SOFA
-                            candidate_role = "0_" + r_to_use.split("/")[0] + "_" + pair_r_r2
-                            #print("CAND 17", candidate_role)
+
+                            # The role that would be created by changing the relevant preceding role-filler pair
+                            candidate_role = "0_" + r_to_use + "-" + pair_r_r2
+
+
                             if replacement_halved_role is not None:
+                                # If the candidate role involves a role that will be changed by our edits,
+                                # we need to change that role in the candidate
                                 candidate_role = candidate_role.replace(halved_role, replacement_halved_role)
-                            if candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
-                                if (candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]), f_to_use) not in list(zip(padded_add_roles, padded_add_fillers)):
-                                    padded_add_roles += [candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1])]
-                                    if pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
-                                        padded_subtract_roles += [pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1])]
-                                    else:
-                                        padded_subtract_roles += [pair_r]
-                                    padded_add_fillers += [f_to_use]
-                                    padded_subtract_fillers += [f_to_replace]
-                                    #print("HERE 5")
-                            elif candidate_role in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
+
+                            if candidate_role in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
+                                # Check if the candidate role exists as a possible role
+                                # If so, it means that it is expected to be present in the current token,
+                                # so we should replace the old pair with the candidate one, assuming
+                                # we haven't already added it
                                 if (candidate_role, f_to_use) not in list(zip(padded_add_roles, padded_add_fillers)):
                                     padded_add_roles += [candidate_role]
                                     padded_subtract_roles += [pair_r]
                                     padded_add_fillers += [f_to_use]
                                     padded_subtract_fillers += [f_to_replace]
-                                    #print("HERE 7")
 
                             else:
-                                if pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
-                                    if (pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1]), f_to_replace) not in list(zip(padded_subtract_roles, padded_subtract_fillers)):
-                                        #print("here1", candidate_role, pair_r, r_to_replace, r_to_use, halved_role, replacement_halved_role)
-                                        padded_subtract_roles += [pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1])]
-                                        padded_subtract_fillers += [f_to_replace]
-                                        #print("HERE 1")
-                                else:
-                                    if (pair_r, f_to_replace) not in list(zip(padded_subtract_roles, padded_subtract_fillers)):
-                                        #print("here1", candidate_role, pair_r, r_to_replace, r_to_use, halved_role, replacement_halved_role)
-                                        padded_subtract_roles += [pair_r]
-                                        padded_subtract_fillers += [f_to_replace]
-                                        #print("HERE 3")
+                                # If it doesn't exist, this means that the replacement we are doing
+                                # moves a preceding token in such a way that it no longer is part
+                                # of the representation of the current token. Thus, we only need
+                                # to subtract it, not add it.
+                                if (pair_r, f_to_replace) not in list(zip(padded_subtract_roles, padded_subtract_fillers)):
+                                    padded_subtract_roles += [pair_r]
+                                    padded_subtract_fillers += [f_to_replace]
 
                         else:
+                            # If the role is "DUMMY", we use whatever role it already had and just change the filler
                             padded_subtract_fillers += [f_to_replace]
-                            padded_subtract_roles += [pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1])]
+                            padded_subtract_roles += [pair_r]
                             padded_add_fillers += [f_to_use]
-                            padded_add_roles += [pair_r.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1])]
-                            #print("HERE 9")
+                            padded_add_roles += [pair_r]
 
 
-                extra_candidate = "0_" + r_to_use.split("/")[0] + "_" + halved_role
-                if extra_candidate.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
-                    if (extra_candidate.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]), f_to_use) not in list(zip(padded_add_roles, padded_add_fillers)) and halved_role not in all_roles_to_replace: #halved_role != r_to_replace: SOFA
 
-                        if not args.analogy_self_bidirectionalspec:
-                        # This is strictly a non-self role
-                            padded_add_roles += [extra_candidate.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1])]
-                            padded_add_fillers += [f_to_use]
-                            #print("HERE 11")
-                elif extra_candidate in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
-                    if (extra_candidate, f_to_use)not in list(zip(padded_add_roles, padded_add_fillers)) and halved_role not in all_roles_to_replace: #halved_role != r_to_replace: SOFA
+                # A new candidate of a role to create from scratch
+                extra_candidate = "0_" + r_to_use + "-" + halved_role
+
+                #if replacement_halved_role is not None:
+                    # If the candidate role involves a role that will be changed by our edits,
+                    # we need to change that role in the candidate
+                #    extra_candidate_role = extra_candidate_role.replace(halved_role, replacement_halved_role)
+
+                if extra_candidate in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
+                    # If this new candidate is a possible role (above line) and has not yet been added and is not going to be
+                    # added in a new replacement role (below line), then we add it in
+                    if (extra_candidate, f_to_use) not in list(zip(padded_add_roles, padded_add_fillers)) and halved_role not in all_roles_to_replace:
                         
-                        if not args.analogy_self_bidirectionalspec:
-                        # This is strictly a non-self role
+                        if not args.intervention_self_bidirectionalspec:
+                            # This is strictly a non-self role
                             padded_add_roles += [extra_candidate]
                             padded_add_fillers += [f_to_use]
-                            #print("HERE 44")
 
-                #print("ABC", halved_role, r_to_replace)
-                if halved_role == r_to_replace.split("/")[0]:
+
+                # If the current token's role is one to replace
+                if halved_role == r_to_replace:
+
+                    # Iterate over the pairs in the current token
                     for pair_r, pair_f in pairs:
                         if "_" not in pair_r:
                             continue
-                        pair_r_r1, pair_r_r2 = role_splits[pair_r]
-                        if r_to_replace.split("/")[0] not in [pair_r_r1, pair_r_r2]:
+                        pair_r_r1, pair_r_r2 = split_role(pair_r)
+                        if r_to_replace not in [pair_r_r1, pair_r_r2]:
                             continue
-                        #if pair_r_r1 != r_to_replace:
-                        #    continue
                         
-                        #candidate_role = pair_r.replace(r_to_replace, r_to_use) SOFA
+                        # Create a new role by replacing each sub-role
+                        # that has a replacement
                         if pair_r_r1 in all_roles_to_replace:
                             new_r1 = all_roles_to_replace[pair_r_r1]
                         else:
@@ -540,55 +583,40 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
                             new_r2 = all_roles_to_replace[pair_r_r2]
                         else:
                             new_r2 = pair_r_r2
-                        candidate_role = "0_" + new_r1 + "_" + new_r2
+                        candidate_role = "0_" + new_r1 + "-" + new_r2
 
-                        #if pair_r_r1 == r_to_replace:
-                        #    new_r1 = r_to_use
-                        #else:
-                        #    new_r1 = pair_r_r1
 
-                        #if pair_r_r2 == r_to_replace:
-                        #    new_r2 = r_to_use
-                        #else:
-                        #    new_r2 = pair_r_r2
-                        #if new_r1 in all_roles_to_replace or new_r2 in all_roles_to_replace:
-                        #    continue
-
-                        #print("DEF", candidate_role)
-                        if not args.analogy_other_bidirectionalspec:
+                        if not args.intervention_other_bidirectionalspec:
                             # These are strictly self roles
 
                             indices_to_replace[fr_index] = 1
 
-                            if candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
+                            if candidate_role in tpe_ensemble.tpe_3.seq2roles.role_token2idx: # Means that the candidate role is a valid role
+                                
+                                # Check if this candidate role has already been added in to this position
                                 replaced_already = False
                                 for internal_fr_replacement in fr_replacements_processed:
                                     internal_r_to_replace, internal_f_to_replace = internal_fr_replacement[0][0]
                                     internal_r_to_use, internal_f_to_use = internal_fr_replacement[1][0]
                                     if pair_r_r1 == internal_r_to_replace and pair_f == internal_f_to_replace:
-                                        if (candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]), pair_f.replace(internal_f_to_replace, internal_f_to_use)) in list(zip(padded_add_roles, padded_add_fillers)):
+                                        if (candidate_role, pair_f.replace(internal_f_to_replace, internal_f_to_use)) in list(zip(padded_add_roles, padded_add_fillers)):
                                             replaced_already = True
-                                #HEREHEREHERE
-                                if (not replaced_already) and ((candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]), pair_f.replace(f_to_replace, f_to_use)) not in list(zip(padded_add_roles, padded_add_fillers))):
-                                    padded_add_roles += [candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1])]
-                                    #if pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx:
-                                    padded_subtract_roles += [pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1])]
-                                    #else:
-                                    #    padded_subtract_roles += [pair_r]
-                                    if pair_r == "0_" + r_to_replace + "_" + r_to_replace and pair_f == f_to_replace:
+                                
+                                # If not already added: Add it in, and subtract the one to be removed
+                                if (not replaced_already) and ((candidate_role, pair_f.replace(f_to_replace, f_to_use)) not in list(zip(padded_add_roles, padded_add_fillers))):
+                                    padded_add_roles += [candidate_role]
+                                    padded_subtract_roles += [pair_r]
+                                    
+                                    if pair_r == "0_" + r_to_replace + "-" + r_to_replace and pair_f == f_to_replace:
                                         padded_add_fillers += [pair_f.replace(f_to_replace, f_to_use)]
                                     else:
                                         padded_add_fillers += [pair_f]
                                     padded_subtract_fillers += [pair_f]
-                                    #print("HERE 15", candidate_role, r_to_use, candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]), f_to_replace, f_to_use, pair_f)
 
                             else:
-                                if (not replaced_already) and ((pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1]), pair_f) not in list(zip(padded_subtract_roles, padded_subtract_fillers))):
-                                    #print("here2")
-                                    padded_subtract_roles += [pair_r.replace(r_to_replace.split("/")[0], r_to_replace.split("/")[-1])]
+                                if (not replaced_already) and ((pair_r, pair_f) not in list(zip(padded_subtract_roles, padded_subtract_fillers))):
+                                    padded_subtract_roles += [pair_r]
                                     padded_subtract_fillers += [pair_f]
-
-                                    #print("HERE 2")
 
                     complete_fillers = all_fillers[-1][:]
                     complete_roles = all_role_lists[0][-1][:]
@@ -598,30 +626,25 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
                     complete_roles = [tpe_ensemble.tpe_3.seq2roles.role_idx2token[str(elt)] for elt in complete_roles]
 
                     halved_role_complete = halve_role(complete_roles[-1])
-                    #print("COMPLETE", halved_role_complete)
-                    #print("cf", complete_fillers)
-                    #print("cr", complete_roles)
                     for this_r, this_f in zip(complete_roles, complete_fillers):
                         
-                        #sentence_position = this_r.replace("0_", "").replace("_" + halved_role_complete, "") SOFA
-                        sentence_position, _ = role_splits[this_r]
+                        sentence_position, _ = split_role(this_r)
                         if sentence_position in all_roles_to_replace:
                             sentence_position = all_roles_to_replace[sentence_position]
                         
                         
-                        candidate_role = "0_" + sentence_position + "_" + r_to_use.split("/")[0]
-                        if sentence_position == r_to_replace.split("/")[0]:
+                        candidate_role = "0_" + sentence_position + "-" + r_to_use
+                        if sentence_position == r_to_replace:
                             continue
-                        #print("cand", candidate_role)
-                        if candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]) in tpe_ensemble.tpe_3.seq2roles.role_token2idx and candidate_role in tpe_ensemble.tpe_3.seq2roles.role_token2idx and (candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]), this_f) not in list(zip(padded_add_roles, padded_add_fillers)):
-                            if candidate_role == "0_" + r_to_use.split("/")[0] + "_" + r_to_use.split("/")[0]:
+                        if candidate_role in tpe_ensemble.tpe_3.seq2roles.role_token2idx and (candidate_role, this_f) not in list(zip(padded_add_roles, padded_add_fillers)):
+                            if candidate_role == "0_" + r_to_use + "-" + r_to_use:
                                 count_seen = 0
                                 for role_seen in padded_add_roles:
                                     if role_seen == candidate_role:
                                         count_seen += 1
                                 count_to_replace = 0
                                 for role in roles:
-                                    if role == "0_" + r_to_replace.split("/")[0] + "_" + r_to_replace.split("/")[0]:
+                                    if role == "0_" + r_to_replace + "-" + r_to_replace:
                                         count_to_replace += 1
                                 if count_seen >= count_to_replace:
                                     continue
@@ -630,8 +653,7 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
                             for internal_fr_replacement in fr_replacements_processed:
                                 internal_r_to_replace, internal_f_to_replace = internal_fr_replacement[0][0]
                                 internal_r_to_use, internal_f_to_use = internal_fr_replacement[1][0]
-                                #if sentence_position == internal_r_to_replace and this_f == internal_f_to_replace:
-                                if (candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1]),this_f.replace(internal_f_to_replace, internal_f_to_use)) in list(zip(padded_add_roles, padded_add_fillers)):
+                                if (candidate_role.replace(r_to_use,this_f.replace(internal_f_to_replace, internal_f_to_use)) in list(zip(padded_add_roles, padded_add_fillers)):
                                     replaced_already = True
 
                             for internal_fr_replacement1 in fr_replacements_processed:
@@ -641,16 +663,16 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
                                     internal_r_to_replace2, internal_f_to_replace2 = internal_fr_replacement2[0][0]
                                     internal_r_to_use2, internal_f_to_use2 = internal_fr_replacement2[1][0]
                                     if sentence_position == internal_r_to_replace1 and this_f == internal_f_to_replace1 and internal_r_to_replace1 == r_to_replace and internal_r_to_use1 == r_to_use:
-                                        if ("0_" + sentence_position.replace(internal_r_to_replace1, internal_r_to_use1) + "_" + r_to_use.split("/")[0],this_f.replace(internal_f_to_replace, internal_f_to_use)) in list(zip(padded_add_roles, padded_add_fillers)):
+                                        if ("0_" + sentence_position.replace(internal_r_to_replace1, internal_r_to_use1) + "-" + r_to_use, this_f.replace(internal_f_to_replace, internal_f_to_use)) in list(zip(padded_add_roles, padded_add_fillers)):
                                             replaced_already = True
 
-                            if not replaced_already and not args.analogy_other_bidirectionalspec:
+                            if not replaced_already and not args.intervention_other_bidirectionalspec:
                                 # These are strictly self roles
-                                padded_add_roles += [candidate_role.replace(r_to_use.split("/")[0], r_to_use.split("/")[-1])]
+                                padded_add_roles += [candidate_role]
                                 padded_add_fillers += [this_f]
-                                #print("HERE 42", candidate_role, this_f)
 
 
+            # Things to print for debugging
             #print(fr_replacement)
             #print(halved_role, replacement_halved_role)
             #print(fillers)
@@ -662,7 +684,7 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
             #print("")
 
             fr_string = get_fr_string(fillers, roles, padded_add_fillers, padded_add_roles, padded_subtract_fillers, padded_subtract_roles)
-            if fr_string not in target_fr_combos and not args.analogy_no_check_tpr:
+            if fr_string not in target_fr_combos and not args.intervention_no_check_tpr:
                 print("DEBUGGING INFO")
                 print("WHAT WE HAVE")
                 pairs = fr_string.split("%%%")
@@ -700,18 +722,10 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         else:
 
             for fr_replacement in fr_replacements_processed:
-                #print("\n\n\n\n")
-                #print("CHECKING REPLACEMENT", fr_replacement)
-                #print(pairs)
                 all_roles_present = True
                 found_pair = False
                 for r, f in fr_replacement[0]:
-                    #print("")
-                    #print(r, f)
                     for pair_r, pair_f in pairs:
-                        #print(r, f)
-                        #print(pair_r, pair_f)
-                        #print("")
                         if pair_r == r and pair_f == f:
                             found_pair = True
 
@@ -720,29 +734,12 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
                 
                 if all_roles_present:
-                    #print("REPLACING")
-                    #print(fr_replacement)
-                    
-                    #r_to_f = {}
-                    #for r_inner, f_inner in fr_replacement[0]:
-                    #    r_to_f[r_inner] = f_inner
-                    #for r_inner, f_inner in fr_replacement[1]:
-                    #    if r_inner not in r_to_f or f_inner != r_to_f[r_inner]:
-                    #        replaced_filler = r_to_f[r_inner]
-                    #        new_filler = f_inner
-
-                    #for orig_filler, orig_role in zip(fillers, roles):
-                    #    if orig_filler == replaced_filler and orig_role not in [elt[0] for elt in fr_replacement[0]]:
-                    #        fr_replacement[0].append([orig_role, replaced_filler])
-                    #        fr_replacement[1].append([orig_role, new_filler])
 
                     padded_subtract_fillers += [elt[1] for elt in fr_replacement[0]]
                     padded_subtract_roles += [elt[0] for elt in fr_replacement[0]]
                     padded_add_fillers += [elt[1] for elt in fr_replacement[1]]
                     padded_add_roles += [elt[0] for elt in fr_replacement[1]]
 
-
-        #max_n_replacements = max([len(padded_subtract_fillers), len(padded_add_fillers)])
 
 
         while len(padded_subtract_fillers) < max_n_replacements:
@@ -763,11 +760,7 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         roles_to_add[fr_index] = [tpe_ensemble.tpe_3.seq2roles.role_token2idx[elt] for elt in padded_add_roles]
                        
 
-    #print("SUBTRACTORS")
-    #print(fillers_to_subtract)
-    #print(roles_to_subtract)
-    #print(15/0)
-
+    # 25 because that's how many layers are in GPT-OSS
     batch_to_subtract = [{"fillers":fillers_to_subtract, "roles":roles_to_subtract}]*25
     batch_to_add = [{"fillers":fillers_to_add, "roles":roles_to_add}]*25
 
@@ -777,9 +770,9 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
     _, hidden_list = tpe_ensemble(examples)
     _, hidden_list_eval = tpe_ensemble(examples_eval)
     
-    if analogy_set.mean_vector_list is not None:
-        hidden_list = [(hidden*analogy_set.stddev_vector_list[layer_index]) + analogy_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(hidden_list)]
-        hidden_list_eval = [(hidden*analogy_set.stddev_vector_list[layer_index]) + analogy_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(hidden_list_eval)]
+    if intervention_set.mean_vector_list is not None:
+        hidden_list = [(hidden*intervention_set.stddev_vector_list[layer_index]) + intervention_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(hidden_list)]
+        hidden_list_eval = [(hidden*intervention_set.stddev_vector_list[layer_index]) + intervention_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(hidden_list_eval)]
     else:
         hidden_list = [hidden for layer_index, hidden in enumerate(hidden_list)]
         hidden_list_eval = [hidden for layer_index, hidden in enumerate(hidden_list_eval)] 
@@ -794,8 +787,8 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
     correct_answer = examples[0]["answer"][0]
 
     m_outputs = llm_model(**model_inputs, output_hidden_states=True, use_cache=True)
-    m_hidden = m_outputs.hidden_states
-    answer_hidden, _, hidden = generate_text_from_hidden(tokenizer, model_inputs, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
+    m_hidden_orig = m_outputs.hidden_states
+    answer_hidden, _ = generate_text_from_hidden(tokenizer, model_inputs, llm_model, m_hidden_orig, truncate_token=args.truncate_token, max_length=args.max_length)
     solution_hidden = postprocess_llm_answer(answer_hidden, args.prefix_str_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, delete_strings=delete_strings)
 
 
@@ -808,7 +801,7 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
     m_outputs = llm_model(**model_inputs_eval, output_hidden_states=True, use_cache=True)
     m_hidden = m_outputs.hidden_states
-    answer_hidden_eval, _, _ = generate_text_from_hidden(tokenizer, model_inputs_eval, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
+    answer_hidden_eval, _ = generate_text_from_hidden(tokenizer, model_inputs_eval, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
     solution_hidden_eval = postprocess_llm_answer(answer_hidden_eval, args.prefix_str_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, delete_strings=delete_strings)
 
 
@@ -823,8 +816,8 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         correct_answer_foil = examples_foil[0]["answer"][0]
 
         m_outputs = llm_model(**model_inputs_foil, output_hidden_states=True, use_cache=True)
-        m_hidden = m_outputs.hidden_states
-        answer_hidden_foil, _, hidden_foil = generate_text_from_hidden(tokenizer, model_inputs_foil, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
+        m_hidden_foil = m_outputs.hidden_states
+        answer_hidden_foil, _ = generate_text_from_hidden(tokenizer, model_inputs_foil, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
         solution_hidden_foil = postprocess_llm_answer(answer_hidden_foil, args.prefix_str_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, delete_strings=delete_strings)
 
 
@@ -837,7 +830,7 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
         m_outputs = llm_model(**model_inputs_foil_eval, output_hidden_states=True, use_cache=True)
         m_hidden = m_outputs.hidden_states
-        answer_hidden_foil_eval, _, _ = generate_text_from_hidden(tokenizer, model_inputs_foil_eval, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
+        answer_hidden_foil_eval, _ = generate_text_from_hidden(tokenizer, model_inputs_foil_eval, llm_model, m_hidden, truncate_token=args.truncate_token, max_length=args.max_length)
         solution_hidden_foil_eval = postprocess_llm_answer(answer_hidden_foil_eval, args.prefix_str_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, delete_strings=delete_strings)
 
 
@@ -846,20 +839,20 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
 
     if args.suffix_length is not None:
-        hidden_modified = [x.squeeze(0)[:-1*args.suffix_length] for x in hidden]
+        hidden_modified = [x.squeeze(0)[:-1*args.suffix_length] for x in m_hidden_orig]
         if examples_foil is not None:
-            hidden_foil_modified = [x.squeeze(0)[:-1*args.suffix_length] for x in hidden_foil]
+            hidden_foil_modified = [x.squeeze(0)[:-1*args.suffix_length] for x in m_hidden_foil]
     else:
-        hidden_modified = [x.squeeze(0)[:args.prefix_length] for x in hidden]
+        hidden_modified = [x.squeeze(0)[:args.prefix_length] for x in m_hidden_orig]
         if examples_foil is not None:
-            hidden_foil_modified = [x.squeeze(0)[:args.prefix_length] for x in hidden_foil] 
+            hidden_foil_modified = [x.squeeze(0)[:args.prefix_length] for x in m_hidden_foil] 
 
 
     encoding_list = [examples[example_index]["encoding"] for example_index in range(len(examples))]
-    if analogy_set.mean_vector_list is not None:
+    if intervention_set.mean_vector_list is not None:
         encoding_list = [hidden for layer_index, hidden in enumerate(encoding_list)]
-        tpe_to_subtract = [(hidden*analogy_set.stddev_vector_list[layer_index]) + analogy_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(tpe_to_subtract)]
-        tpe_to_add = [(hidden*analogy_set.stddev_vector_list[layer_index]) + analogy_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(tpe_to_add)]
+        tpe_to_subtract = [(hidden*intervention_set.stddev_vector_list[layer_index]) + intervention_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(tpe_to_subtract)]
+        tpe_to_add = [(hidden*intervention_set.stddev_vector_list[layer_index]) + intervention_set.mean_vector_list[layer_index] for layer_index, hidden in enumerate(tpe_to_add)]
     else:
         encoding_list = [hidden for layer_index, hidden in enumerate(encoding_list)]
         tpe_to_subtract = [hidden for layer_index, hidden in enumerate(tpe_to_subtract)] 
@@ -868,13 +861,13 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
     if examples_foil is not None:
         encoding_list_foil = [examples_foil[example_index]["encoding"] for example_index in range(len(examples_foil))]
-        if analogy_foil_set.mean_vector_list is not None:
+        if intervention_foil_set.mean_vector_list is not None:
             encoding_list_foil = [hidden for layer_index, hidden in enumerate(encoding_list_foil)]
         else:
             encoding_list_foil = [hidden for layer_index, hidden in enumerate(encoding_list_foil)]
 
 
-    hidden_list_analogy = [hidden.clone().detach() for layer_index, hidden in enumerate(hidden_list)]
+    hidden_list_intervention = [hidden.clone().detach() for layer_index, hidden in enumerate(hidden_list)]
     hidden_list_replace = [hidden.clone().detach() for layer_index, hidden in enumerate(hidden_list)]
     hidden_list = [x.to(dtype=torch.bfloat16).squeeze(0) for x in hidden_list]
     hidden_list_eval = [x.to(dtype=torch.bfloat16).squeeze(0) for x in hidden_list_eval]
@@ -891,13 +884,13 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
     for encoding_index in range(len(encoding_list)):
         encoding_list[encoding_index] = encoding_list[encoding_index] - tpe_to_subtract[encoding_index] + tpe_to_add[encoding_index]
-        hidden_list_analogy[encoding_index] = hidden_list_analogy[encoding_index] - tpe_to_subtract[encoding_index] + tpe_to_add[encoding_index]
+        hidden_list_intervention[encoding_index] = hidden_list_intervention[encoding_index] - tpe_to_subtract[encoding_index] + tpe_to_add[encoding_index]
       
         if examples_foil is not None:
             encoding_list_foil[encoding_index] = encoding_list_foil[encoding_index] - tpe_to_subtract[encoding_index] + tpe_to_add[encoding_index]
 
     
-    if args.analogy_self_bidirectional or args.analogy_self_bidirectionalspec:
+    if args.intervention_self_bidirectional or args.intervention_self_bidirectionalspec:
         for encoding_index in range(len(encoding_list)):
             for index_to_replace in indices_to_replace:
                 hidden_list_replace[encoding_index][0][index_to_replace] = tpe_to_add[encoding_index][0][index_to_replace]
@@ -909,10 +902,10 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
 
 
-    hidden_list_analogy = [x.to(dtype=torch.bfloat16).squeeze(0) for x in hidden_list_analogy]
+    hidden_list_intervention = [x.to(dtype=torch.bfloat16).squeeze(0) for x in hidden_list_intervention]
 
     encoding_list = [x.to(dtype=torch.bfloat16).squeeze(0) for x in encoding_list]
-    encoding_combined_analogy = [torch.cat([hidden_modified[i], hidden_list_analogy[i]], 0).unsqueeze(0) for i in range(len(encoding_list))]
+    encoding_combined_intervention = [torch.cat([hidden_modified[i], hidden_list_intervention[i]], 0).unsqueeze(0) for i in range(len(encoding_list))]
     encoding_combined = [torch.cat([hidden_modified[i], encoding_list[i]], 0).unsqueeze(0) for i in range(len(encoding_list))]
     answer_encoding, _ = generate_text_from_hidden(tokenizer, model_inputs, llm_model, encoding_combined, truncate_token=args.truncate_token, max_length=args.max_length)
     solution_encoding = postprocess_llm_answer(answer_encoding, args.prefix_str_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, delete_strings=delete_strings)
@@ -925,45 +918,45 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         correct_new_answer_foil = examples_foil[0]["new_answer"][0]
 
 
-    answer_tpe_encoding, _ = generate_text_from_hidden(tokenizer, model_inputs, llm_model, encoding_combined_analogy, truncate_token=args.truncate_token, max_length=args.max_length)
+    answer_tpe_encoding, _ = generate_text_from_hidden(tokenizer, model_inputs, llm_model, encoding_combined_intervention, truncate_token=args.truncate_token, max_length=args.max_length)
     solution_tpe_encoding = postprocess_llm_answer(answer_tpe_encoding, args.prefix_str_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, delete_strings=delete_strings)
 
     correct_new_answer = examples[0]["new_answer"][0]
 
     logging.info(llm_string)
-    logging.info("LLM orig:          " + solution_hidden)
-    logging.info("TPE orig:          " + solution_rec)
-    logging.info("Correct orig:      " + correct_answer)
-    logging.info("LLM orig eval:     " + solution_hidden_eval)
-    logging.info("TPE eval:          " + solution_rec_eval)
-    if args.analogy_self_bidirectional or args.analogy_self_bidirectionalspec:
-        logging.info("Replace:           " + solution_replace)
-    logging.info("TPE enc solution:  " + solution_tpe_encoding)
+    logging.info("LLM orig:          " + solution_hidden) # The solution that the LLM gives when provided its own unmodified hidden states for the original prompt
+    logging.info("TPE orig:          " + solution_rec) # The solution that the LLM gives when provided TPE approximations for its own unmodified hidden states for the original prompt
+    logging.info("Correct orig:      " + correct_answer) # Correct answer for the original prompt
+    logging.info("LLM orig eval:     " + solution_hidden_eval) # The solution that the LLM gives when provided its own unmodified hidden states for the prompt that should result from the intervention
+    logging.info("TPE eval:          " + solution_rec_eval) # The solution that the LLM gives when provided TPE approximations for its own unmodified hidden states for the prompt that should result from the intervention
+    if args.intervention_self_bidirectional or args.intervention_self_bidirectionalspec:
+        logging.info("Replace:           " + solution_replace) # Answer produced by starting with LLM encoding and entirely replacing it with the "add" TPE pairs
+    logging.info("TPE enc solution:  " + solution_tpe_encoding) # Answer produced by starting with TPE encoding and adding/subtracting targeted TPE pairs
     if examples_foil is not None:
-        logging.info("LLM foil:          " + solution_hidden_foil)
-        logging.info("Correct orig foil: " + correct_answer_foil)
-        logging.info("LLM foil eval:     " + solution_hidden_foil_eval)
-        logging.info("Enc soln foil:     " + solution_encoding_foil)
-        logging.info("Correct foil:      " + correct_new_answer_foil)
-    logging.info("Enc solution:      " + solution_encoding)
-    logging.info("Correct:           " + correct_new_answer)
+        logging.info("LLM foil:          " + solution_hidden_foil) # The solution that the LLM gives when provided its own unmodified hidden states for the original prompt for the foil example
+        logging.info("Correct orig foil: " + correct_answer_foil) # Correct answer for the foil prompt
+        logging.info("LLM foil eval:     " + solution_hidden_foil_eval) # The solution that the LLM gives when provided its own unmodified hidden states for the prompt that should result from conducting the intervention on the foil example
+        logging.info("Enc soln foil:     " + solution_encoding_foil) # Answer produced by starting with LLM encoding for the foil prompt and adding/subtracting targeted TPE pairs
+        logging.info("Correct foil:      " + correct_new_answer_foil) # Correct answer for conducting an intervention on the foil prompt
+    logging.info("Enc solution:      " + solution_encoding) # Answer produced by starting with LLM encoding and adding/subtracting targeted TPE pairs
+    logging.info("Correct:           " + correct_new_answer) # What the post-intervention answer should be
     logging.info("")
 
 
-    total_analogies += 1
-    if args.analogy_self_bidirectional or args.analogy_self_bidirectionalspec:
+    total_interventions += 1
+    if args.intervention_self_bidirectional or args.intervention_self_bidirectionalspec:
         if solution_replace == correct_new_answer:
             total_replace_correct += 1
         if solution_replace == solution_hidden_eval:
             total_replace_agreement += 1
     if solution_encoding == correct_new_answer:
-        total_analogies_correct += 1
+        total_interventions_correct += 1
     if solution_encoding == solution_hidden_eval:
-        total_analogies_agreement += 1
+        total_interventions_agreement += 1
     if solution_tpe_encoding == correct_new_answer:
-        total_tpe_analogies_correct += 1
+        total_tpe_interventions_correct += 1
     if solution_tpe_encoding == solution_hidden_eval:
-        total_tpe_analogies_agreement += 1
+        total_tpe_interventions_agreement += 1
     if solution_hidden == correct_answer:
         total_llm_correct += 1
     if solution_hidden_eval == correct_answer_eval:
@@ -983,30 +976,30 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
         if solution_hidden_foil_eval == correct_answer_foil_eval:
             total_llm_correct_eval_foil += 1
         if solution_encoding_foil == correct_new_answer_foil:
-            total_analogies_correct_foil += 1
+            total_interventions_correct_foil += 1
         if solution_encoding_foil == solution_hidden_foil_eval:
-            total_analogies_agreement_foil += 1
+            total_interventions_agreement_foil += 1
 
 
-logging.info("Test target acc:      " + str(total_llm_correct*1.0/total_analogies))
-logging.info("Test accuracy:        " + str(total_tpe_correct*1.0/total_analogies))
-logging.info("Test agreement:       " + str(total_tpe_agreement*1.0/total_analogies))
-logging.info("Test target acc eval: " + str(total_llm_correct_eval*1.0/total_analogies))
-logging.info("Test TPE acc eval:    " + str(total_tpe_correct_eval*1.0/total_analogies))
-logging.info("Test TPE agr eval:    " + str(total_tpe_agreement_eval*1.0/total_analogies))
-if args.analogy_self_bidirectional or args.analogy_self_bidirectionalspec:
-    logging.info("Replace acc:          " + str(total_replace_correct*1.0/total_analogies))
-    logging.info("Replace agr:          " + str(total_replace_agreement*1.0/total_analogies))
-logging.info("TPE analogy acc:      " + str(total_tpe_analogies_correct*1.0/total_analogies))
-logging.info("TPE analogy agr:      " + str(total_tpe_analogies_agreement*1.0/total_analogies))
-if args.analogy_foil is not None:
-    logging.info("Foil target acc:      " + str(total_llm_correct_foil*1.0/total_analogies))
-    logging.info("Foil target acc eval: " + str(total_llm_correct_eval_foil*1.0/total_analogies))
-logging.info("Analogy acc:          " + str(total_analogies_correct*1.0/total_analogies))
-logging.info("Analogy agr:          " + str(total_analogies_agreement*1.0/total_analogies)) 
-if args.analogy_foil is not None:
-    logging.info("Analogy acc foil:     " + str(total_analogies_correct_foil*1.0/total_analogies))
-    logging.info("Analogy agr foil:     " + str(total_analogies_agreement_foil*1.0/total_analogies))
+logging.info("Test target acc:       " + str(total_llm_correct*1.0/total_interventions)) # % LLM correct on original prompts
+logging.info("Test accuracy:         " + str(total_tpe_correct*1.0/total_interventions)) # % of TPE approximation of the original prompts that yield the right answer
+logging.info("Test agreement:        " + str(total_tpe_agreement*1.0/total_interventions)) # % of TPE approximation of the original prompts that yield the same answer as the LLM
+logging.info("Test target acc eval:  " + str(total_llm_correct_eval*1.0/total_interventions)) # % LLM correct on prompts that should result from the interventions
+logging.info("Test TPE acc eval:     " + str(total_tpe_correct_eval*1.0/total_interventions)) # % of TPE approximation of the modified prompts that yield the right answer
+logging.info("Test TPE agr eval:     " + str(total_tpe_agreement_eval*1.0/total_interventions)) # % of TPE approximation of the modified prompts that yield the same answer as the LLM
+if args.intervention_self_bidirectional or args.intervention_self_bidirectionalspec:
+    logging.info("Replace acc:           " + str(total_replace_correct*1.0/total_interventions)) # % of correct answers from intervening by entirely replacing the LLM hidden states with the "add" TPEs
+    logging.info("Replace agr:           " + str(total_replace_agreement*1.0/total_interventions)) # % of answers where replacing the LLM hidden states with the "add" TPEs gives the same answer as feeding the LLM the modified prompt
+logging.info("TPE intervention acc:  " + str(total_tpe_interventions_correct*1.0/total_interventions)) # % of interventions that succeed when starting with the TPE encoding
+logging.info("TPE intervention agr:  " + str(total_tpe_interventions_agreement*1.0/total_interventions)) # % of cases where the intervention gives the same answer as feeding the LLM hidden states for the target prompt
+if args.intervention_foil is not None:
+    logging.info("Foil target acc:       " + str(total_llm_correct_foil*1.0/total_interventions)) # % LLM correct on original prompts for foil examples
+    logging.info("Foil target acc eval : " + str(total_llm_correct_eval_foil*1.0/total_interventions)) # % LLM correct on original prompts for the modified foil examples
+logging.info("Intervention acc:      " + str(total_interventions_correct*1.0/total_interventions)) # % of LLM-modified-by-TPE interventions that succeed
+logging.info("Intervention agr:      " + str(total_interventions_agreement*1.0/total_interventions)) # % LLM answers that are the same when given intervened original states vs. its own hidden states for the intervened prompts
+if args.intervention_foil is not None:
+    logging.info("Intervention acc foil: " + str(total_interventions_correct_foil*1.0/total_interventions)) # % of LLM-modified-by-TPE interventions that succeed for the foil cases
+    logging.info("Intervention agr foil: " + str(total_interventions_agreement_foil*1.0/total_interventions)) # % LLM answers that are the same when given intervened original states vs. its own hidden states for the intervened prompts for the foil cases
 
 
 
