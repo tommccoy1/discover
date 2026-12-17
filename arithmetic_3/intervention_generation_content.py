@@ -1,4 +1,5 @@
 
+# Adapted from code at https://github.com/microsoft/discover
 
 import random
 

@@ -1,5 +1,7 @@
 
 
+# Adapted from code at https://github.com/microsoft/discover
+
 import random
 from random import shuffle
 

@@ -1186,7 +1186,9 @@ source tense/decompose_rolecount.sh
 ```
 
 
+### Sources
 
+Some code in this repository comes from [https://github.com/microsoft/discover](https://github.com/microsoft/discover). The relevant files indicate this origin where appropriate. 
 
 
 

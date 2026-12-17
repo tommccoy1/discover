@@ -1,5 +1,7 @@
 
 
+# Adapted from code at https://github.com/microsoft/discover
+
 def remove_excess_space(string):
     if "  " in string:
         return remove_excess_space(string.replace("  ", " "))

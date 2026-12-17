@@ -1,5 +1,7 @@
 
 
+# Adapted from code at https://github.com/microsoft/discover
+
 p2p = {}
 
 p2p["recommend"] = "recommended"

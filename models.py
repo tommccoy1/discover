@@ -1,4 +1,6 @@
 
+# Adapted from code at https://github.com/microsoft/discover
+
 import logging
 
 import torch

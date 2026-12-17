@@ -1,5 +1,7 @@
 
 
+# Adapted from code at https://github.com/microsoft/discover
+
 import argparse
 
 discover_parser = argparse.ArgumentParser(add_help=False)
