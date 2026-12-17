@@ -1,4 +1,4 @@
-arithmetic_3 <- 0.9742
+arithmetic_3 <- 0.9776
 logic_1hop <- 0.7644
 code_function <- 0.9962
 passive <- 0.9381999999999998

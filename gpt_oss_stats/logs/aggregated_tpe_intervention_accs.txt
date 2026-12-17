@@ -1,3 +1,15 @@
+arithmetic_3_content <- c(0.98, 0.98, 0.98, 0.97, 0.98)
+Mean: 0.978
+2SD: 0.008944271909999166
+
+arithmetic_3_negmove <- c(0.99, 0.99, 0.98, 0.98, 0.97)
+Mean: 0.982
+2SD: 0.016733200530681527
+
+arithmetic_3_numberswap <- c(0.96875, 0.984375, 0.984375, 0.984375, 0.96875)
+Mean: 0.978125
+2SD: 0.01711632992203644
+
 logic_1hop_content <- c(0.83, 0.85, 0.84, 0.83, 0.83)
 Mean: 0.836
 2SD: 0.017888543819998333
@@ -10,13 +22,49 @@ logic_1hop_function <- c(0.57, 0.6, 0.6, 0.59, 0.6)
 Mean: 0.592
 2SD: 0.026076809620810618
 
+code_function_singlevarswapjustval <- c(0.41, 0.42, 0.4, 0.42, 0.42)
+Mean: 0.414
+2SD: 0.017888543819998288
+
+code_function_singlefswapjustcall <- c(0.02, 0.02, 0.02, 0.03, 0.02)
+Mean: 0.022
+2SD: 0.008944271909999158
+
 code_function_contentrep <- c(1.0, 1.0, 1.0, 1.0, 1.0)
 Mean: 1.0
 2SD: 0.0
 
+code_function_singlevarswapnoarg <- c(0.4, 0.38, 0.42, 0.38, 0.39)
+Mean: 0.394
+2SD: 0.033466401061363005
+
+code_function_singlefswapnoval <- c(0.03, 0.02, 0.03, 0.03, 0.03)
+Mean: 0.028
+2SD: 0.008944271909999158
+
+code_function_singlevarswapnolhs <- c(0.53, 0.54, 0.54, 0.56, 0.53)
+Mean: 0.54
+2SD: 0.024494897427831803
+
+code_function_singlefswapjustlhs <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_singlevarswapall <- c(0.46, 0.47, 0.43, 0.48, 0.51)
+Mean: 0.47
+2SD: 0.05830951894845301
+
 code_function_listmove <- c(0.94, 0.93, 0.96, 0.95, 0.97)
 Mean: 0.95
 2SD: 0.03162277660168375
+
+code_function_singlefswapjustval <- c(0.21, 0.23, 0.23, 0.23, 0.24)
+Mean: 0.228
+2SD: 0.02190890230020665
+
+code_function_singlevarswapjustlhs <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
 
 code_function_contentarg <- c(0.96, 0.95, 0.97, 0.95, 0.97)
 Mean: 0.96
@@ -26,9 +74,29 @@ code_function_contentaffix <- c(1.0, 1.0, 1.0, 1.0, 1.0)
 Mean: 1.0
 2SD: 0.0
 
+code_function_singlevarswapnoval <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_singlefswapall <- c(0.57, 0.52, 0.52, 0.52, 0.53)
+Mean: 0.532
+2SD: 0.04335896677735754
+
 code_function_contentcall <- c(0.94, 0.95, 0.96, 0.95, 0.95)
 Mean: 0.95
 2SD: 0.014142135623730963
+
+code_function_singlefswapnocall <- c(0.25, 0.23, 0.23, 0.24, 0.28)
+Mean: 0.246
+2SD: 0.04147288270665546
+
+code_function_singlefswapnolhs <- c(0.51, 0.54, 0.5, 0.53, 0.54)
+Mean: 0.524
+2SD: 0.03633180424916993
+
+code_function_singlevarswapjustarg <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
 
 code_function_contentlist <- c(0.99, 0.99, 0.99, 0.99, 0.99)
 Mean: 0.99

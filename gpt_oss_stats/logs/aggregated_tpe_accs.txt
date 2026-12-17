@@ -1,8 +1,8 @@
-arithmetic_3_bow_prefix <- c(0.052, 0.051, 0.051, 0.053, 0.051)
-arithmetic_3_biself_prefix <- c(0.317, 0.315, 0.316, 0.319, 0.318)
-arithmetic_3_biall_prefix <- c(0.767, 0.761, 0.769, 0.769, 0.767)
-arithmetic_3_specific_single <- c(0.532, 0.53, 0.531, 0.529, 0.532)
-arithmetic_3_specific_bi <- c(0.94, 0.945, 0.938, 0.939, 0.941)
+arithmetic_3_bow_prefix <- c(0.057, 0.06, 0.057, 0.059, 0.058)
+arithmetic_3_biself_prefix <- c(0.335, 0.328, 0.335, 0.335, 0.331)
+arithmetic_3_biall_prefix <- c(0.806, 0.806, 0.81, 0.803, 0.807)
+arithmetic_3_specific_single <- c(0.565, 0.57, 0.568, 0.567, 0.568)
+arithmetic_3_specific_bi <- c(0.953, 0.952, 0.957, 0.954, 0.954)
 
 logic_1hop_bow_prefix <- c(0.0, 0.0, 0.0, 0.0, 0.0)
 logic_1hop_biself_prefix <- c(0.096, 0.085, 0.104, 0.078, 0.107)

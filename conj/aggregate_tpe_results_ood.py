@@ -18,107 +18,148 @@ model_list = [("gemma-3-27b-pt", "1,16,31,46,62", 5376),
 
 total_seen = 0
 total_expected = 0
+
+all_accs = []
+all_agrs = []
+all_r2s = []
+
 for model, layer_list, hidden_size in model_list:
-    for role_scheme in ["target", "snvnon_lex_conj"]:
+    for role_scheme in ["target", "snvnon_conj"]:
         for layer in [x for x in layer_list.split(",")]:
 
+            test_accs = []
+            test_agrs = []
+            test_r2s = []
 
-            layer_accs = []
-            layer_agrs = []
-            layer_r2s = []
+            gen1_accs = []
+            gen1_agrs = []
+            gen1_r2s = []
 
-            total_expected += 1
-            
+            gen2_accs = []
+            gen2_agrs = []
+            gen2_r2s = []
 
-            test_acc = None
-            test_agr = None
-            test_r2 = None
-            gen1_acc = None
-            gen1_agr = None
-            gen1_r2 = None
-            gen2_acc = None
-            gen2_agr = None
-            gen2_r2 = None
-            gen3_acc = None
-            gen3_agr = None
-            gen3_r2 = None
-            gen4_acc = None
-            gen4_agr = None
-            gen4_r2 = None
-            
-            if role_scheme == "target":
-                filename = "decoder_" + model + "_" + layer + "_0.log"
-            else:
-                filename = "tpe_ood_0.001_" + model + "_" + layer + "_" + role_scheme + "_sentences_ood_sameverb_0.log"
-            
-            if filename not in os.listdir("logs/"):
-                print(filename)
+            gen3_accs = []
+            gen3_agrs = []
+            gen3_r2s = []
 
-            if filename in os.listdir("logs/"):
-                fi = open("logs/" + filename, "r")
-
-                for line in fi:
-                    if "Test accuracy:" in line:
-                        test_acc = round(float(line.strip().split()[-1]), 2)
-                    if "Test agreement:" in line:
-                        test_agr = round(float(line.strip().split()[-1]), 2)
-                    if "R2:" in line:
-                        test_r2 = round(float(line.strip().split()[-1]), 2)
-
-                    if "Accuracy on .gen1:" in line:
-                        gen1_acc = round(float(line.strip().split()[-1]), 2)
-                    if "Accuracy on .gen2:" in line:
-                        gen2_acc = round(float(line.strip().split()[-1]), 2)
-                    if "Accuracy on .gen3:" in line:
-                        gen3_acc = round(float(line.strip().split()[-1]), 2)
-                    if "Accuracy on .gen4:" in line:
-                        gen4_acc = round(float(line.strip().split()[-1]), 2)
-
-                    if "Agreement on .gen1:" in line:
-                        gen1_agr = round(float(line.strip().split()[-1]), 2)
-                    if "Agreement on .gen2:" in line:
-                        gen2_agr = round(float(line.strip().split()[-1]), 2)
-                    if "Agreement on .gen3:" in line:
-                        gen3_agr = round(float(line.strip().split()[-1]), 2)
-                    if "Agreement on .gen4:" in line:
-                        gen4_agr = round(float(line.strip().split()[-1]), 2)
-
-                    
-                    if "R2 (.gen1):" in line:
-                        gen1_r2 = round(float(line.strip().split()[-1]), 2)
-                    if "R2 (.gen2):" in line:
-                        gen2_r2 = round(float(line.strip().split()[-1]), 2)
-                    if "R2 (.gen3):" in line:
-                        gen3_r2 = round(float(line.strip().split()[-1]), 2)
-                    if "R2 (.gen4):" in line:
-                        gen4_r2 = round(float(line.strip().split()[-1]), 2)
+            gen4_accs = []
+            gen4_agrs = []
+            gen4_r2s = []
 
 
-                fi.close()
+            for seed in range(5):
 
-            if role_scheme == "target":
-                if test_acc is not None:
-                    total_seen += 1
-                layer_accs = test_acc
-                fo_acc.write(model + "_" + role_scheme + " <- c(" + str(test_acc) + ")\n")
-            else:
-                if gen4_r2 is not None:
-                    total_seen += 1
-                else:
-                    print(filename)
+
+                total_expected += 1
                 
-                layer_accs = [test_acc, gen1_acc, gen2_acc, gen3_acc, gen4_acc]
-                layer_agrs = [test_agr, gen1_agr, gen2_agr, gen3_agr, gen4_agr]
-                layer_r2s = [test_r2, gen1_r2, gen2_r2, gen3_r2, gen4_r2]
 
-                fo_acc.write(model + "_" + role_scheme + "_" + layer + " <- c(" + ", ".join([str(x) for x in layer_accs]) + ")\n")
-                fo_agr.write(model + "_" + role_scheme + "_" + layer  + " <- c(" + ", ".join([str(x) for x in layer_agrs]) + ")\n")
-                fo_r2.write(model + "_" + role_scheme + "_" + layer  + " <- c(" + ", ".join([str(x) for x in layer_r2s]) + ")\n")
+                if role_scheme == "target":
+                    filename = "decoder_" + model + "_" + layer + "_" + str(seed) + ".log"
+                else:
+                    filename = "tpe_ood_0.001_" + model + "_" + layer + "_" + role_scheme + "_sentences_ood_sameverb_" + str(seed) + ".log"
+                
+                if filename in os.listdir("logs/"):
+                    fi = open("logs/" + filename, "r")
+
+                    for line in fi:
+                        if "Test accuracy:" in line:
+                            test_accs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Test agreement:" in line:
+                            test_agrs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "R2:" in line:
+                            test_r2s.append(str(round(float(line.strip().split()[-1]), 2)))
+
+                        if "Accuracy on .gen1:" in line:
+                            gen1_accs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Accuracy on .gen2:" in line:
+                            gen2_accs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Accuracy on .gen3:" in line:
+                            gen3_accs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Accuracy on .gen4:" in line:
+                            gen4_accs.append(str(round(float(line.strip().split()[-1]), 2)))
+
+                        if "Agreement on .gen1:" in line:
+                            gen1_agrs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Agreement on .gen2:" in line:
+                            gen2_agrs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Agreement on .gen3:" in line:
+                            gen3_agrs.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "Agreement on .gen4:" in line:
+                            gen4_agrs.append(str(round(float(line.strip().split()[-1]), 2)))
+
+                        
+                        if "R2 (.gen1):" in line:
+                            gen1_r2s.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "R2 (.gen2):" in line:
+                            gen2_r2s.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "R2 (.gen3):" in line:
+                            gen3_r2s.append(str(round(float(line.strip().split()[-1]), 2)))
+                        if "R2 (.gen4):" in line:
+                            gen4_r2s.append(str(round(float(line.strip().split()[-1]), 2)))
+
+
+                    fi.close()
+
+                else:
+                    print(filename, "MISSING")
+
+            if role_scheme == "target":
+                total_seen += len(test_accs)
+                if len(test_accs) != 5:
+                    print(model + "_" + role_scheme, len(test_accs))
+                fo_acc.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + " <- c(" + ",".join(test_accs) + ")\n")
+                #all_accs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer)
+            else:
+                total_seen += len(gen4_r2s)
+                if len(gen4_r2s) != 5:
+                    print(model + "_" + role_scheme + "_" + layer, len(gen4_r2s))
+               
+                fo_acc.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_0" + " <- c(" + ", ".join([str(x) for x in test_accs]) + ")\n")
+                fo_acc.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_1" + " <- c(" + ", ".join([str(x) for x in gen1_accs]) + ")\n")
+                fo_acc.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_2" + " <- c(" + ", ".join([str(x) for x in gen2_accs]) + ")\n")
+                fo_acc.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_3" + " <- c(" + ", ".join([str(x) for x in gen3_accs]) + ")\n")
+                fo_acc.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_4" + " <- c(" + ", ".join([str(x) for x in gen4_accs]) + ")\n")
+
+                fo_agr.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_0" + " <- c(" + ", ".join([str(x) for x in test_agrs]) + ")\n")
+                fo_agr.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_1" + " <- c(" + ", ".join([str(x) for x in gen1_agrs]) + ")\n")
+                fo_agr.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_2" + " <- c(" + ", ".join([str(x) for x in gen2_agrs]) + ")\n")
+                fo_agr.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_3" + " <- c(" + ", ".join([str(x) for x in gen3_agrs]) + ")\n")
+                fo_agr.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_4" + " <- c(" + ", ".join([str(x) for x in gen4_agrs]) + ")\n")
+
+                fo_r2.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_0" + " <- c(" + ", ".join([str(x) for x in test_r2s]) + ")\n")
+                fo_r2.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_1" + " <- c(" + ", ".join([str(x) for x in gen1_r2s]) + ")\n")
+                fo_r2.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_2" + " <- c(" + ", ".join([str(x) for x in gen2_r2s]) + ")\n")
+                fo_r2.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_3" + " <- c(" + ", ".join([str(x) for x in gen3_r2s]) + ")\n")
+                fo_r2.write(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_4" + " <- c(" + ", ".join([str(x) for x in gen4_r2s]) + ")\n")
+
+                all_accs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_0")
+                all_accs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_1")
+                all_accs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_2")
+                all_accs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_3")
+                all_accs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_4")
+
+                all_agrs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_0")
+                all_agrs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_1")
+                all_agrs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_2")
+                all_agrs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_3")
+                all_agrs.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_4")
+
+                all_r2s.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_0")
+                all_r2s.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_1")
+                all_r2s.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_2")
+                all_r2s.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_3")
+                all_r2s.append(model.replace("-", "_") + "_" + role_scheme + "_" + layer + "_4")
 
 
     fo_acc.write("\n")
     fo_agr.write("\n")
     fo_r2.write("\n")
+
+
+fo_acc.write("all_accs <- c(" + ",".join(all_accs) + ")\n")
+fo_agr.write("all_agrs <- c(" + ",".join(all_agrs) + ")\n")
+fo_r2.write("all_r2s <- c(" + ",".join(all_r2s) + ")\n")
 
 fo_acc.close()
 fo_agr.close()

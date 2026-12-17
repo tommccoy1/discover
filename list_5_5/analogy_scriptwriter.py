@@ -15,15 +15,16 @@ model_list = [("gemma-3-27b-pt", "1,16,31,46,62", 5376),
 for model, layer_list, hidden_size in model_list:
     for layer in [int(x) for x in layer_list.split(",")]:
         for role_scheme in ["bi_list"]:
-            
-            emb_size = 300
-            role_emb_size = 100
+            for seed in range(5):
+                
+                emb_size = 300
+                role_emb_size = 100
 
-            preliminaries = "module load Python/3.10.8-GCCcore-12.2.0; source .venv/bin/activate; "
-            command = "python analogies_interventions.py --json_args list_5_5/logs/decoder_" + model + "_" + str(layer) + "_0.training_args.json  --task copy_list --analogy_suffixes analogies --prnt --architecture HiddenDecoder"
+                preliminaries = "module load Python/3.10.8-GCCcore-12.2.0; source .venv/bin/activate; "
+                command = "python analogies_interventions.py --json_args list_5_5/logs/decoder_" + model + "_" + str(layer) + "_" + str(seed) + ".training_args.json  --task copy_list --analogy_suffixes analogies --prnt --architecture HiddenDecoder"
 
-            
-            fo.write(preliminaries + command + "\n")
+                
+                fo.write(preliminaries + command + "\n")
 
 
 

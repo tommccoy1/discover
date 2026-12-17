@@ -104,3 +104,12 @@ subjaux/base_sentences/
 subjaux/__pycache__/
 .transformers/
 .venv/
+code_1/
+code_2/
+code_3/
+logic_hop1/
+logic_hop2/
+logic_hop3/
+arithmetic_3num/
+arithmetic_4num/
+arithmetic_5num/

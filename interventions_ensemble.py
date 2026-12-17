@@ -314,6 +314,10 @@ def get_fr_string(orig_f, orig_r, to_add_f, to_add_r, to_subtract_f, to_subtract
 index = 0
 for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enumerate(zip(intervention_set, intervention_eval_set, intervention_foil_set, intervention_foil_eval_set)):
 
+    # for debugging
+    printed_already = False
+
+
     indices_to_replace = {}
 
     output_list, hidden_list = tpe_ensemble(examples)
@@ -719,33 +723,33 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
 
 
             # Things to print for debugging
-            #print("WHAT WE HAVE")
-            #print(fr_replacement)
-            #print(current_token_role, replacement_current_token_role)
-            #print(fillers)
-            #print(roles)
-            #print(padded_subtract_fillers)
-            #print(padded_subtract_roles)
-            #print(padded_add_fillers)
-            #print(padded_add_roles)
-            #print("")
+            print("WHAT WE HAVE")
+            print(fr_replacement)
+            print(current_token_role, replacement_current_token_role)
+            print(fillers)
+            print(roles)
+            print(padded_subtract_fillers)
+            print(padded_subtract_roles)
+            print(padded_add_fillers)
+            print(padded_add_roles)
+            print("")
 
-            #if not printed_already:
+            if not printed_already:
 
-            #    printed_already = True
+                printed_already = True
 
-            #    print("WHAT WE WANT")
-            #    for combo in target_fr_combos:
-            #        pairs = combo.split("%%%")
-            #        pairs = [elt.split("&&&") for elt in pairs]
-            #        debug_fillers = [elt[0] for elt in pairs]
-            #        debug_roles = [elt[1] for elt in pairs]
-            #        print(debug_fillers)
-            #        print(debug_roles)
-            #        print("")
-            #    print("")
-            #print("")
-            #print("")
+                print("WHAT WE WANT")
+                for combo in target_fr_combos:
+                    pairs = combo.split("%%%")
+                    pairs = [elt.split("&&&") for elt in pairs]
+                    debug_fillers = [elt[0] for elt in pairs]
+                    debug_roles = [elt[1] for elt in pairs]
+                    print(debug_fillers)
+                    print(debug_roles)
+                    print("")
+                print("")
+            print("")
+            print("")
 
 
 
@@ -806,6 +810,60 @@ for index, (examples, examples_eval, examples_foil, examples_foil_eval) in enume
                     padded_subtract_roles += [elt[0] for elt in fr_replacement[0]]
                     padded_add_fillers += [elt[1] for elt in fr_replacement[1]]
                     padded_add_roles += [elt[0] for elt in fr_replacement[1]]
+
+
+            # Things to print for debugging
+            #print("WHAT WE HAVE")
+            #print(fr_replacement)
+            #print(fillers)
+            #print(roles)
+            #print(padded_subtract_fillers)
+            #print(padded_subtract_roles)
+            #print(padded_add_fillers)
+            #print(padded_add_roles)
+            #print("")
+
+            #if not printed_already:
+
+            #    printed_already = True
+
+            #    print("WHAT WE WANT")
+            #    for combo in target_fr_combos:
+            #        pairs = combo.split("%%%")
+            #        pairs = [elt.split("&&&") for elt in pairs]
+            #        debug_fillers = [elt[0] for elt in pairs]
+            #        debug_roles = [elt[1] for elt in pairs]
+            #        print(debug_fillers)
+            #        print(debug_roles)
+            #        print("")
+            #    print("")
+            #print("")
+            #print("")
+
+
+
+
+            fr_string = get_fr_string(fillers, roles, padded_add_fillers, padded_add_roles, padded_subtract_fillers, padded_subtract_roles)
+            if fr_string not in target_fr_combos and not args.intervention_no_check_tpr:
+                print("DEBUGGING INFO")
+                print("WHAT WE HAVE")
+                pairs = fr_string.split("%%%")
+                pairs = [elt.split("&&&") for elt in pairs]
+                debug_fillers = [elt[0] for elt in pairs]
+                debug_roles = [elt[1] for elt in pairs]
+                print(debug_fillers)
+                print(debug_roles)
+                print("")
+                print("WHAT WE WANT")
+                for combo in target_fr_combos:
+                    pairs = combo.split("%%%")
+                    pairs = [elt.split("&&&") for elt in pairs]
+                    debug_fillers = [elt[0] for elt in pairs]
+                    debug_roles = [elt[1] for elt in pairs]
+                    print(debug_fillers)
+                    print(debug_roles)
+                    print("")
+                15/0
 
 
 

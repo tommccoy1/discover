@@ -209,6 +209,24 @@ if gen_set is not None:
     gen_acc = results["accuracy"]
     logging.info("Gen accuracy: " + str(gen_acc))
 
+
+
+
+
+if args.extra_evaluation_suffixes is not None:
+
+    for extra_evaluation_suffix in args.extra_evaluation_suffixes.split(","):
+
+        gen_set = DataLoader(args.data_dir + args.dataset_prefix + extra_evaluation_suffix, args.batch_size, stream=args.stream, batches_per_buffer=args.batches_per_buffer, shuffle=args.shuffle, headers=args.headers, role_scheme=args.role_scheme, src_token2idx=src_token2idx, trg_token2idx=trg_token2idx, pad_src_left=args.pad_src_left, pad_trg_left=args.pad_trg_left, uniform_src_length=args.uniform_src_length, uniform_trg_length=args.uniform_trg_length, input_sos=args.input_sos, encoding_is_seq=args.encoding_is_seq)
+
+        results = evaluate(model, gen_set, task_type="seq2seq", no_eos=args.no_eos, tf_ratio=0.0, pad_trg_left=args.pad_trg_left, prnt=args.prnt)
+        gen_acc = results["accuracy"]
+        logging.info("Accuracy on " + str(extra_evaluation_suffix) + ": " + str(gen_acc))
+
+
+
+
+
 if not args.no_train:
     with open(args.log_dir + args.model_name + ".training_args.json", 'w') as fo:
         args.indices2tokens = None

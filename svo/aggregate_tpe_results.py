@@ -20,7 +20,7 @@ total_seen = 0
 total_expected = 0
 all_accs = []
 for model, layer_list, hidden_size in model_list:
-    for role_scheme in ["target", "svo_causal", "svo_lexical_causal", "bow_causal", "s_causal", "v_causal", "o_causal"]:
+    for role_scheme in ["target", "svo_causal", "bow_causal"]: #, "svo_lexical_causal", "s_causal", "v_causal", "o_causal"]:
         
         for layer in [x for x in layer_list.split(",")]:
 
@@ -69,11 +69,11 @@ for model, layer_list, hidden_size in model_list:
                     r2s.append(test_r2)
 
         
-            fo_acc.write(model + "_" + layer + "_" + role_scheme + " <- c(" + ", ".join([str(x) for x in accs]) + ")\n")
-            all_accs.append(model + "_" + layer + "_" + role_scheme)
+            fo_acc.write(model.replace("-", "_") + "_" + layer + "_" + role_scheme + " <- c(" + ", ".join([str(x) for x in accs]) + ")\n")
+            all_accs.append(model.replace("-", "_") + "_" + layer + "_" + role_scheme)
             if role_scheme != "target":
-                fo_agr.write(model + "_" + layer + "_" + role_scheme + " <- c(" + ", ".join([str(x) for x in agrs]) + ")\n")
-                fo_r2.write(model + "_" + layer + "_" + role_scheme + " <- c(" + ", ".join([str(x) for x in r2s]) + ")\n")
+                fo_agr.write(model.replace("-", "_") + "_" + layer + "_" + role_scheme + " <- c(" + ", ".join([str(x) for x in agrs]) + ")\n")
+                fo_r2.write(model.replace("-", "_") + "_" + layer + "_" + role_scheme + " <- c(" + ", ".join([str(x) for x in r2s]) + ")\n")
 
     fo_acc.write("\n")
     fo_agr.write("\n")

@@ -6,7 +6,7 @@ count_total = 0
 
 fo = open("logs/aggregated_tpe_accs_ood_hypsearch_whitebox.txt", "w")
 
-for model in ["tpr", "atomicpair"]: 
+for model in ["tpr", "atomicpair", "atomicpairunfrozen"]: 
 
     for task in ["copy"]:
 

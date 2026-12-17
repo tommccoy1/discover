@@ -1,0 +1,372 @@
+arithmetic_3_content_all <- c(0.98, 0.98, 0.98, 0.97, 0.98)
+Mean: 0.978
+2SD: 0.008944271909999166
+
+arithmetic_3_content_self <- c(0.85, 0.86, 0.85, 0.87, 0.86)
+Mean: 0.858
+2SD: 0.016733200530681527
+
+arithmetic_3_content_other <- c(0.05, 0.04, 0.05, 0.05, 0.05)
+Mean: 0.048
+2SD: 0.008944271909999161
+
+arithmetic_3_numberswap_all <- c(0.96875, 0.984375, 0.984375, 0.984375, 0.96875)
+Mean: 0.978125
+2SD: 0.01711632992203644
+
+arithmetic_3_numberswap_self <- c(0.875, 0.859375, 0.875, 0.890625, 0.875)
+Mean: 0.875
+2SD: 0.02209708691207961
+
+arithmetic_3_numberswap_other <- c(0.03125, 0.015625, 0.015625, 0.03125, 0.046875)
+Mean: 0.028125
+2SD: 0.02614562582918986
+
+arithmetic_3_negmove_all <- c(0.99, 0.99, 0.98, 0.98, 0.97)
+Mean: 0.982
+2SD: 0.016733200530681527
+
+arithmetic_3_negmove_self <- c(0.99, 0.97, 0.98, 0.97, 0.97)
+Mean: 0.976
+2SD: 0.017888543819998333
+
+arithmetic_3_negmove_other <- c(0.0, 0.0, 0.01, 0.01, 0.01)
+Mean: 0.006
+2SD: 0.010954451150103323
+
+logic_1hop_content_all <- c(0.83, 0.85, 0.84, 0.83, 0.83)
+Mean: 0.836
+2SD: 0.017888543819998333
+
+logic_1hop_content_self <- c(0.48, 0.63, 0.47, 0.63, 0.64)
+Mean: 0.57
+2SD: 0.1737814719698277
+
+logic_1hop_content_other <- c(0.05, 0.01, 0.05, 0.0, 0.02)
+Mean: 0.026000000000000002
+2SD: 0.04604345773288536
+
+logic_1hop_function_all <- c(0.57, 0.6, 0.6, 0.59, 0.6)
+Mean: 0.592
+2SD: 0.026076809620810618
+
+logic_1hop_function_self <- c(0.04, 0.04, 0.03, 0.04, 0.04)
+Mean: 0.038
+2SD: 0.008944271909999161
+
+logic_1hop_function_other <- c(0.56, 0.61, 0.62, 0.63, 0.63)
+Mean: 0.61
+2SD: 0.05830951894845296
+
+logic_1hop_nounswap_all <- c(0.42, 0.43, 0.43, 0.43, 0.4)
+Mean: 0.422
+2SD: 0.026076809620810572
+
+logic_1hop_nounswap_self <- c(0.42, 0.42, 0.41, 0.41, 0.42)
+Mean: 0.416
+2SD: 0.010954451150103333
+
+logic_1hop_nounswap_other <- c(0.43, 0.42, 0.42, 0.44, 0.41)
+Mean: 0.424
+2SD: 0.02280350850198278
+
+code_function_contentlist_all <- c(0.99, 0.99, 0.99, 0.99, 0.99)
+Mean: 0.99
+2SD: 0.0
+
+code_function_contentlist_self <- c(0.98, 0.98, 0.97, 0.97, 0.97)
+Mean: 0.974
+2SD: 0.010954451150103333
+
+code_function_contentlist_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_contentaffix_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+code_function_contentaffix_self <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+code_function_contentaffix_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_contentrep_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+code_function_contentrep_self <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+code_function_contentrep_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_contentarg_all <- c(0.96, 0.95, 0.97, 0.95, 0.97)
+Mean: 0.96
+2SD: 0.020000000000000018
+
+code_function_contentarg_self <- c(0.95, 0.94, 0.96, 0.95, 0.96)
+Mean: 0.952
+2SD: 0.016733200530681527
+
+code_function_contentarg_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_contentcall_all <- c(0.94, 0.95, 0.96, 0.95, 0.95)
+Mean: 0.95
+2SD: 0.014142135623730963
+
+code_function_contentcall_self <- c(0.73, 0.72, 0.68, 0.72, 0.73)
+Mean: 0.716
+2SD: 0.04147288270665538
+
+code_function_contentcall_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+code_function_listmove_all <- c(0.94, 0.93, 0.96, 0.95, 0.97)
+Mean: 0.95
+2SD: 0.03162277660168375
+
+code_function_listmove_self <- c(0.3, 0.3, 0.33, 0.26, 0.26)
+Mean: 0.29
+2SD: 0.06
+
+code_function_listmove_other <- c(0.11, 0.12, 0.15, 0.1, 0.12)
+Mean: 0.12
+2SD: 0.0374165738677394
+
+passive_content_all <- c(0.9, 0.9, 0.9, 0.89, 0.89)
+Mean: 0.896
+2SD: 0.010954451150103333
+
+passive_content_self <- c(0.89, 0.89, 0.9, 0.89, 0.89)
+Mean: 0.892
+2SD: 0.008944271909999166
+
+passive_content_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+passive_adjmove_all <- c(0.93, 0.94, 0.94, 0.92, 0.94)
+Mean: 0.9339999999999999
+2SD: 0.017888543819998222
+
+passive_adjmove_self <- c(0.01, 0.02, 0.0, 0.02, 0.02)
+Mean: 0.014
+2SD: 0.01788854381999832
+
+passive_adjmove_other <- c(0.58, 0.58, 0.58, 0.6, 0.58)
+Mean: 0.584
+2SD: 0.017888543819998333
+
+passive_rcargmove_all <- c(0.86, 0.85, 0.88, 0.85, 0.84)
+Mean: 0.856
+2SD: 0.030331501776206228
+
+passive_rcargmove_self <- c(0.24, 0.2, 0.22, 0.24, 0.22)
+Mean: 0.224
+2SD: 0.033466401061363005
+
+passive_rcargmove_other <- c(0.36, 0.37, 0.31, 0.34, 0.36)
+Mean: 0.348
+2SD: 0.04774934554525328
+
+passive_ppmove_all <- c(0.7, 0.69, 0.7, 0.68, 0.71)
+Mean: 0.696
+2SD: 0.022803508501982702
+
+passive_ppmove_self <- c(0.23, 0.24, 0.24, 0.23, 0.24)
+Mean: 0.236
+2SD: 0.010954451150103302
+
+passive_ppmove_other <- c(0.01, 0.01, 0.01, 0.01, 0.01)
+Mean: 0.01
+2SD: 0.0
+
+passive_rcmove_all <- c(0.64, 0.63, 0.63, 0.65, 0.64)
+Mean: 0.638
+2SD: 0.016733200530681527
+
+passive_rcmove_self <- c(0.36, 0.34, 0.34, 0.38, 0.36)
+Mean: 0.356
+2SD: 0.033466401061363
+
+passive_rcmove_other <- c(0.01, 0.01, 0.01, 0.0, 0.0)
+Mean: 0.006
+2SD: 0.010954451150103323
+
+tense_content_all <- c(0.95, 0.95, 0.95, 0.95, 0.95)
+Mean: 0.95
+2SD: 0.0
+
+tense_content_self <- c(0.94, 0.94, 0.94, 0.94, 0.94)
+Mean: 0.94
+2SD: 0.0
+
+tense_content_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+tense_content1change_all <- c(0.99, 0.99, 0.99, 0.99, 0.98)
+Mean: 0.988
+2SD: 0.008944271909999166
+
+tense_content1change_self <- c(0.98, 0.98, 0.97, 0.98, 0.98)
+Mean: 0.978
+2SD: 0.008944271909999166
+
+tense_content1change_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+tense_content2change_all <- c(0.99, 0.99, 0.99, 0.99, 0.99)
+Mean: 0.99
+2SD: 0.0
+
+tense_content2change_self <- c(0.97, 0.97, 0.97, 0.97, 0.97)
+Mean: 0.97
+2SD: 0.0
+
+tense_content2change_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+tense_adjmove_all <- c(0.98, 0.98, 0.98, 0.98, 0.98)
+Mean: 0.98
+2SD: 0.0
+
+tense_adjmove_self <- c(0.04, 0.03, 0.03, 0.03, 0.04)
+Mean: 0.034
+2SD: 0.010954451150103324
+
+tense_adjmove_other <- c(0.34, 0.32, 0.35, 0.33, 0.36)
+Mean: 0.34
+2SD: 0.03162277660168377
+
+tense_rcargmovekeep_all <- c(0.98, 0.99, 0.99, 0.99, 0.98)
+Mean: 0.986
+2SD: 0.010954451150103333
+
+tense_rcargmovekeep_self <- c(0.52, 0.53, 0.54, 0.5, 0.54)
+Mean: 0.526
+2SD: 0.03346640106136305
+
+tense_rcargmovekeep_other <- c(0.17, 0.12, 0.14, 0.11, 0.09)
+Mean: 0.126
+2SD: 0.060991802727907635
+
+tense_rcargmoveswap_all <- c(0.97, 0.97, 0.96, 0.96, 0.96)
+Mean: 0.964
+2SD: 0.010954451150103333
+
+tense_rcargmoveswap_self <- c(0.54, 0.52, 0.53, 0.52, 0.52)
+Mean: 0.526
+2SD: 0.017888543819998333
+
+tense_rcargmoveswap_other <- c(0.15, 0.15, 0.14, 0.13, 0.11)
+Mean: 0.136
+2SD: 0.03346640106136302
+
+tense_ppmove_all <- c(0.9, 0.89, 0.89, 0.89, 0.89)
+Mean: 0.892
+2SD: 0.008944271909999166
+
+tense_ppmove_self <- c(0.2, 0.17, 0.2, 0.18, 0.2)
+Mean: 0.19
+2SD: 0.02828427124746191
+
+tense_ppmove_other <- c(0.02, 0.02, 0.02, 0.02, 0.02)
+Mean: 0.02
+2SD: 0.0
+
+tense_rcmovekeep_all <- c(0.91, 0.9, 0.92, 0.9, 0.92)
+Mean: 0.91
+2SD: 0.020000000000000018
+
+tense_rcmovekeep_self <- c(0.18, 0.17, 0.18, 0.16, 0.17)
+Mean: 0.17200000000000001
+2SD: 0.0167332005306815
+
+tense_rcmovekeep_other <- c(0.06, 0.1, 0.1, 0.08, 0.09)
+Mean: 0.08600000000000001
+2SD: 0.033466401061363026
+
+tense_rcmoveswap_all <- c(0.96, 0.95, 0.96, 0.95, 0.97)
+Mean: 0.958
+2SD: 0.016733200530681527
+
+tense_rcmoveswap_self <- c(0.17, 0.19, 0.18, 0.16, 0.18)
+Mean: 0.176
+2SD: 0.022803508501982754
+
+tense_rcmoveswap_other <- c(0.04, 0.06, 0.11, 0.05, 0.06)
+Mean: 0.064
+2SD: 0.054037024344425186
+
+subjaux_content_all <- c(0.99, 0.99, 0.98, 0.99, 0.98)
+Mean: 0.986
+2SD: 0.010954451150103333
+
+subjaux_content_self <- c(0.98, 0.97, 0.98, 0.98, 0.97)
+Mean: 0.976
+2SD: 0.010954451150103333
+
+subjaux_content_other <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+subjaux_adjmove_all <- c(0.96, 0.98, 0.98, 0.98, 0.98)
+Mean: 0.976
+2SD: 0.017888543819998333
+
+subjaux_adjmove_self <- c(0.02, 0.02, 0.01, 0.0, 0.01)
+Mean: 0.012
+2SD: 0.016733200530681513
+
+subjaux_adjmove_other <- c(0.47, 0.47, 0.45, 0.48, 0.46)
+Mean: 0.46599999999999997
+2SD: 0.022803508501982726
+
+subjaux_rcargmove_all <- c(0.96, 0.96, 0.97, 0.96, 0.96)
+Mean: 0.962
+2SD: 0.008944271909999166
+
+subjaux_rcargmove_self <- c(0.18, 0.18, 0.15, 0.2, 0.21)
+Mean: 0.184
+2SD: 0.04604345773288536
+
+subjaux_rcargmove_other <- c(0.44, 0.45, 0.36, 0.44, 0.42)
+Mean: 0.422
+2SD: 0.07266360849833982
+
+subjaux_ppmove_all <- c(0.92, 0.91, 0.91, 0.92, 0.9)
+Mean: 0.912
+2SD: 0.016733200530681527
+
+subjaux_ppmove_self <- c(0.25, 0.29, 0.26, 0.26, 0.27)
+Mean: 0.266
+2SD: 0.030331501776206186
+
+subjaux_ppmove_other <- c(0.04, 0.02, 0.03, 0.03, 0.04)
+Mean: 0.032
+2SD: 0.016733200530681513
+
+subjaux_rcmove_all <- c(0.87, 0.91, 0.89, 0.88, 0.88)
+Mean: 0.886
+2SD: 0.030331501776206228
+
+subjaux_rcmove_self <- c(0.21, 0.21, 0.19, 0.2, 0.18)
+Mean: 0.198
+2SD: 0.026076809620810593
+
+subjaux_rcmove_other <- c(0.17, 0.24, 0.22, 0.18, 0.19)
+Mean: 0.2
+2SD: 0.058309518948452994
+

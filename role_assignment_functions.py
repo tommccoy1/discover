@@ -410,6 +410,15 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
     elif role_scheme == "biself_prefix":
         seq2roles = create_biself_prefix_roles(prefix_length=prefix_length)
 
+    elif role_scheme == "biall0_prefix":
+        seq2roles = create_biall_prefix_roles(prefix_length=prefix_length, tokenizer=tokenizer, maxhops=0)
+    elif role_scheme == "biall1_prefix":
+        seq2roles = create_biall_prefix_roles(prefix_length=prefix_length, tokenizer=tokenizer, maxhops=1)
+    elif role_scheme == "biall2_prefix":
+        seq2roles = create_biall_prefix_roles(prefix_length=prefix_length, tokenizer=tokenizer, maxhops=2)
+    elif role_scheme == "biall3_prefix":
+        seq2roles = create_biall_prefix_roles(prefix_length=prefix_length, tokenizer=tokenizer, maxhops=3)
+
 
 
     elif role_scheme == "arithmetic_bi":
@@ -449,6 +458,11 @@ def seq2roles_from_string(role_scheme, idx2token=None, token2idx=None, tokenizer
                 bool_values.append(False)
         seq2roles = create_code_roles(prefix_length=prefix_length, tokenizer=tokenizer, annotate_function_name=bool_values[0], annotate_function_position=bool_values[1], annotate_variable_name=bool_values[2], annotate_variable_position=bool_values[3], incl_varvalues=bool_values[4], incl_valuevars=bool_values[5], single=True, incl_fvalues=bool_values[6], incl_varpos=bool_values[7], incl_fpos=bool_values[8], incl_fid=bool_values[9])
 
+
+    elif role_scheme == "codegen_bi":
+        seq2roles = create_code_gen_roles(prefix_length=prefix_length, tokenizer=tokenizer, single=False)
+    elif role_scheme == "codegen_single":
+        seq2roles = create_code_gen_roles(prefix_length=prefix_length, tokenizer=tokenizer, single=True)
 
 
     elif role_scheme == "passive_bi":
@@ -2287,6 +2301,269 @@ def create_code_roles(prefix_length=24, tokenizer=None, single=False, annotate_f
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+# Functions for parsing a list command in Python
+def parse_list_command_gen(token_list):
+
+    categories = []
+
+    prev_cat = None
+    for token in token_list:
+        category = parse_list_command_gen_step(prev_cat, token)
+        prev_cat = category
+        categories.append(category)
+
+
+    first_function_name = None
+    second_function_name = None
+    third_function_name = None
+    first_var = None
+    second_var = None
+    third_var = None
+    for token, category in zip(token_list, categories):
+        if category == "function_name":
+            if first_function_name is None:
+                first_function_name = token
+            elif second_function_name is None:
+                second_function_name = token
+            else:
+                third_function_name = token
+        if category == "var_lhs":
+            if first_var is None:
+                first_var = token
+            elif second_var is None:
+                second_var = token
+            else:
+                third_var = token
+
+
+
+    first_function_seen = False
+    second_function_seen = False
+    third_function_seen = False
+    first_var_seen = False
+    second_var_seen = False
+    third_var_seen = False
+    augmented_categories = []
+    for category in categories:
+        if category == "def":
+            if first_function_seen and second_function_seen:
+                augmented_categories.append("third_" + category)
+                third_function_seen = True
+            elif first_function_seen:
+                augmented_categories.append("second_" + category)
+                second_function_seen = True
+            else:
+                augmented_categories.append("first_" + category)
+                first_function_seen = True
+        elif category.startswith("function_"):
+            if first_function_seen and not second_function_seen:
+                augmented_categories.append(category.replace("function_", "function_first_" + first_function_name + "_"))
+            elif second_function_seen and not third_function_seen:
+                augmented_categories.append(category.replace("function_", "function_second_" + second_function_name + "_"))
+            else:
+                augmented_categories.append(category.replace("function_", "function_third_" + third_function_name + "_"))
+        elif category == "var_lhs":
+            if not first_var_seen:
+                first_var_seen = True
+                augmented_categories.append(category.replace("var_", "var_first_" + first_var + "_"))
+            elif not second_var_seen:
+                second_var_seen = True
+                augmented_categories.append(category.replace("var_", "var_second_" + second_var + "_"))
+            else:
+                third_var_seen = True
+                augmented_categories.append(category.replace("var_", "var_third_" + third_var + "_"))
+        elif category.startswith("var_"):
+            if first_var_seen and not second_var_seen:
+                augmented_categories.append(category.replace("var_", "var_first_" + first_var + "_"))
+            elif second_var_seen and not third_var_seen:
+                augmented_categories.append(category.replace("var_", "var_second_" + second_var + "_"))
+            else:
+                augmented_categories.append(category.replace("var_", "var_third_" + third_var + "_"))
+        else:
+            augmented_categories.append(category)
+
+    return augmented_categories
+
+
+
+def parse_list_command_gen_step(prev_cat, token_raw):
+
+    token = token_raw.strip()
+
+    if token == "def":
+        return "def"
+
+    if prev_cat == "def":
+        if token in ["change", "alter", "modify"]:
+            return "function_name"
+
+    if prev_cat == "function_name":
+        return "function_1"
+
+    if prev_cat.startswith("function_"):
+        if token in ["x", "y", "z"]:
+            return "var_lhs"
+        else:
+            parts = prev_cat.split("_")
+            index = int(parts[-1])
+            parts[-1] = str(index + 1)
+            return "_".join(parts)
+
+
+    if prev_cat == "var_lhs" and token == "=":
+        return "var_equals"
+
+    if prev_cat == "var_equals" and token == "":
+        return "var_space_after_equals"
+
+
+    if prev_cat == "var_equals" and '[' in token:
+        return "var_open_bracket"
+
+    if prev_cat == "var_space_after_equals" and "[" in token:
+        return "var_open_bracket"
+
+
+    if prev_cat == "var_open_bracket" and (token.lower() != token or token.isdigit()):
+        return "var_value0"
+
+
+    if prev_cat == "var_value0" and ',' in token:
+        return "var_comma"
+
+    if prev_cat == "var_value0" and ']' in token:
+        return "var_close_bracket"
+
+
+    if prev_cat == "var_comma" and (token == '"' or token == ''):
+        return "var_open_quote_or_space1"
+
+
+    if prev_cat == "var_open_quote_or_space1" and (token.lower() != token or token.isdigit()):
+        return "var_value1"
+
+    if prev_cat == "var_value1" and ']' in token:
+        return "var_close_bracket"
+
+
+    if prev_cat == "var_value1" and ',' in token:
+        return "var_comma2"
+
+    if prev_cat == "var_comma2" and (token == '"' or token == ''):
+        return "var_open_quote_or_space2"
+
+    if prev_cat == "var_open_quote_or_space2" and (token.lower() != token or token.isdigit()):
+        return "var_value2"
+
+    if prev_cat == "var_value2" and ']' in token:
+        return "var_close_bracket"
+
+
+    if prev_cat == "var_close_bracket" and token in ["x", "y", "z"]:
+        return "var_lhs"
+
+
+
+
+    if token in ["alter", "change", "modify"] and prev_cat == "var_close_bracket":
+        return "call_name_first1_" + token
+
+    if token in ["(change", "(al", "(mod"] and prev_cat.startswith("call_name_first"):
+        return "call_name_second1_" + token.replace("(", "")
+
+    if token in ["ter", "ify"] and prev_cat.startswith("call_name_second1"):
+        return "call_name_second2_" + token.replace("(", "")
+
+
+    if token in  ["(change", "(al", "(mod"] and prev_cat.startswith("call_name_second"):
+        return "call_name_third1_" + token.replace("(", "")
+
+    if token in ["ter", "ify"] and prev_cat.startswith("call_name_third1"):
+        return "call_name_third2_" + token.replace("(", "")
+
+
+
+    if prev_cat.startswith("call_name") and token == "(x":
+        return "arg_x"
+
+    if prev_cat.startswith("call_name") and token == "(y":
+        return "arg_y"
+
+    if prev_cat.startswith("call_name") and token == "(z":
+        return "arg_z"
+
+    if token == ")" or token == "))" or token == ")))":
+        return "close_paren"
+
+    if token.startswith("<"):
+        return token.replace("<", "").replace("|", "").replace(">", "")
+
+    if token == "assistant" or token == "final":
+        return token
+
+    print(prev_cat, token)
+    15/0
+
+
+
+
+
+def create_code_gen_roles(prefix_length=24, tokenizer=None, single=False): 
+
+    def code_gen_roles(seq, batch, index_in_batch):
+
+        sentence = batch["input_seq"][index_in_batch]
+        trimmed_sentence = []
+        for word in sentence:
+            if word != 0:
+                trimmed_sentence.append(word)
+            else:
+                break
+
+        trimmed_sentence = trimmed_sentence[prefix_length:]
+        fillers = [str(word) for word in trimmed_sentence]
+        fillers = [tokenizer.batch_decode([int(filler)], skip_special_tokens=False)[0].strip() for filler in fillers]
+        words = fillers[:]
+
+        token_types = parse_list_command_gen(words)
+
+        original_token_types = token_types[:]
+        token_type_dict = {}
+        for filler, token_type in zip(fillers, original_token_types):
+            token_type_dict[token_type.replace("first_", "").replace("second_", "")] = filler
+
+        orig_token_type = token_types[-1]
+
+        token_type = token_types[-1]
+
+
+        fillers = []
+        roles = []
+
+        if single:
+            fillers = fillers + words[-1:]
+            roles = roles + [token_type]
+        else:
+            fillers = fillers + words
+            roles = roles + [x + "-" + token_type for x in token_types]
+
+        return fillers, roles
+
+    return code_gen_roles
+
+
+
 ####################################################
 # Passive roles (also used for tense reinflection)
 ####################################################
@@ -3056,9 +3333,10 @@ if __name__ == "__main__":
     
     
     sentence = "The careful painter who the journalist introduced refuted the polite politician."
+    sentence = "When the popular baker helped the tourist, the captain hired the famous detective."
     print(dep_parse(sentence))
 
-    seq2roles = create_head_var_roles()
+    seq2roles = create_path2rootnoroot_var_roles()
     batch = {}
     batch["sentence"] = [sentence]
     print(sentence)

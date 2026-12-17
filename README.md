@@ -176,6 +176,30 @@ python aggregate_tpe_accs_ood_whitebox.py
 ```
 
 
+### Target models with OOD generalization
+
+1. Train target models
+```
+cd letter_sequence/
+python train_target_models_ood_scriptwriter.py
+cd ..
+
+# Run 10 times each, to train 10 seeds
+source letter_sequence/train_target_models_ood.sh 
+```
+
+2. Decompose
+```
+cd letter_sequence/
+python decompose_scriptwriter_oodood.py 
+python decompose_scriptwriter_oodnotood.py 
+
+cd ..
+source letter_sequence/decompose_oodood.sh
+source letter_sequence/decompose_oodnotood.sh
+```
+
+
 
 
 
@@ -734,6 +758,34 @@ source arithmetic/interventions.sh
 ```
 
 
+8. Run experiments with varying difficulty level
+```
+cd arithmetic_3num/
+python dataset_generation.py 
+python add_instructions.py
+cd ../
+
+# Run 5 times, to get 5 seeds
+source arithmetic_3num/decompose.sh
+
+
+cd arithmetic_4num/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+
+# Run 5 times, to get 5 seeds
+source arithmetic_4num/decompose.sh
+
+cd arithmetic_5num/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+
+# Run 5 times, to get 5 seeds
+source arithmetic_5num/decompose.sh
+```
+
 
 
 
@@ -788,7 +840,34 @@ cd ..
 source logic_1hop/interventions.sh
 ```
 
+8. Run experiments with varying difficulty level
+```
+cd logic_hop1/
+python dataset_generation.py
+python add_instructions.py
+cd ../
 
+# Run 5 times, to get 5 seeds
+source logic_hop1/decompose.sh
+
+
+cd logic_hop2/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+
+# Run 5 times, to get 5 seeds
+source logic_hop2/decompose.sh
+
+
+cd logic_hop3/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+
+# Run 5 times, to get 5 seeds
+source logic_hop3/decompose.sh
+```
 
 
 ### Code
@@ -834,7 +913,24 @@ python intervention_generation_contentrep.py
 python intervention_generation_contentarg.py
 python intervention_generation_contentcall.py
 python intervention_generation_listmove.py
-python intervention_generation_singlevarswap.py
+
+# Ones for the code_single role scheme
+python intervention_generation_singlevarswapall.py
+python intervention_generation_singlevarswapjustarg.py
+python intervention_generation_singlevarswapjustlhs.py 
+python intervention_generation_singlevarswapjustval.py
+python intervention_generation_singlevarswapnoarg.py
+python intervention_generation_singlevarswapnolhs.py
+python intervention_generation_singlevarswapnoval.py
+
+python intervention_generation_singlefswapall.py
+python intervention_generation_singlefswapjustcall.py
+python intervention_generation_singlefswapjustlhs.py
+python intervention_generation_singlefswapjustval.py
+python intervention_generation_singlefswapnocall.py 
+python intervention_generation_singlefswapnolhs.py
+python intervention_generation_singlefswapnoval.py
+
 python add_instructions_interventions.py
 python intervention_scriptwriter.py 
 python intervention_scriptwriter_single.py
@@ -847,6 +943,32 @@ source code_function/interventions.sh
 source code_function/interventions_single.sh
 ```
 
+
+
+8. Generate datasets for varying difficulty
+```
+cd code_1/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+
+cd code_2/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+
+cd code_3/
+python dataset_generation.py
+python add_instructions.py
+cd ../
+```
+
+9. Decompose LLM with varying difficulty level (run 5 times to get 5 seeds)
+```
+source code_1/decompose.sh
+source code_2/decompose.sh
+source code_3/decompose.sh
+```
 
 
 
@@ -1026,6 +1148,12 @@ source subjaux/interventions.sh
 
 
 
+### Investigate number of roles
+1. Decompose with role schemes that vary the role count.
+```
+# Run 5 times for 5 seeds.
+source tense/decompose_rolecount.sh
+```
 
 
 

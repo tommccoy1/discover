@@ -24,7 +24,10 @@ for task, role in zip(tasks, task_specific_bi_roles):
         accs = []
         for seed in range(5):
 
-            filename = "tpe_ensemble_gpt-oss_" + role + "_" + str(seed) + "_replaceall_" + intervention + ".log"
+            if "single" in intervention:
+                filename = "tpe_ensemble_gpt-oss_code_single_fffftttfft_" + str(seed) + "_replace_" + intervention + ".log"
+            else:
+                filename = "tpe_ensemble_gpt-oss_" + role + "_" + str(seed) + "_replaceall_" + intervention + ".log"
             total += 1
 
             if filename in os.listdir("../" + task + "/logs/"):
@@ -35,13 +38,15 @@ for task, role in zip(tasks, task_specific_bi_roles):
                         accs.append(line.strip().split()[-1])
                         seen += 1
                 fi.close()
+            else:
+                print(filename)
 
         if len(accs) == 5:
             fo.write("_".join([task, intervention]) + " <- c(" + ", ".join(accs) + ")\n")
             fo.write("Mean: " + str(statistics.mean([float(x) for x in accs])) + "\n")
             fo.write("2SD: " + str(2*statistics.stdev([float(x) for x in accs])) + "\n\n")
         else:
-            print("ERROR", task, intervention)
+            print("ERROR", task, intervention, len(accs))
 
 
 fo.close()

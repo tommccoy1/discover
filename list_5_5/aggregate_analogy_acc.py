@@ -15,29 +15,34 @@ model_list = [("gemma-3-27b-pt", "1,16,31,46,62", 5376),
 
 total_seen = 0
 total_expected = 0
+all_accs = []
 for model, layer_list, hidden_size in model_list:
-    list_accs = []
     for layer in [int(x) for x in layer_list.split(",")]:
-        
-        
-        filename = "decoder_" + model + "_" + str(layer) + "_0.analogies_log"
-        total_expected += 1
-        analogy_acc = None
-        if filename in os.listdir("logs/"):
-            fi = open("logs/" + filename, "r")
-
-            for line in fi:
-                if "Accuracy on analogies analogies:" in line:
-                    analogy_acc = round(float(line.strip().split()[-1]), 2)
-
-        list_accs.append(str(analogy_acc))
-        if analogy_acc is not None:
-            total_seen += 1
-
-
+        list_accs = []
+       
+        for seed in range(5):
             
-    fo.write(model + " <- c(" + ", ".join(list_accs) + ")\n")
+            filename = "decoder_" + model + "_" + str(layer) + "_" + str(seed) + ".analogies_log"
+            total_expected += 1
+            analogy_acc = None
+            if filename in os.listdir("logs/"):
+                fi = open("logs/" + filename, "r")
 
+                for line in fi:
+                    if "Accuracy on analogies analogies:" in line:
+                        analogy_acc = round(float(line.strip().split()[-1]), 2)
+
+            list_accs.append(str(analogy_acc))
+            if analogy_acc is not None:
+                total_seen += 1
+
+
+                
+        fo.write(model.replace("-", "_") + "_" + str(layer) + " <- c(" + ", ".join(list_accs) + ")\n")
+        all_accs.append(model.replace("-", "_") + "_" + str(layer))
+
+
+fo.write("all_accs <- c(" + ",".join(all_accs) + ")\n")
 
 print(total_seen, total_expected)
 

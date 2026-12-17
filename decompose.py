@@ -254,6 +254,9 @@ if args.extra_evaluation_suffixes is not None:
     extra_eval_sets = []
 
     for extra_evaluation_suffix in args.extra_evaluation_suffixes.split(","):
+
+        if extra_evaluation_suffix == "NONE":
+            continue
         
         gen_set = DataLoader(args.data_dir + file_prefix + args.dataset_prefix_to_encode + extra_evaluation_suffix + file_suffix, args.batch_size, stream=args.stream, batches_per_buffer=args.batches_per_buffer, shuffle=args.shuffle, headers=args.headers, role_scheme=args.discover_role_scheme, src_token2idx=src_token2idx, trg_token2idx=trg_token2idx, pad_src_left=args.pad_src_left, pad_trg_left=args.pad_trg_left, uniform_src_length=args.uniform_src_length, uniform_trg_length=args.uniform_trg_length, input_sos=args.input_sos, encoding_is_seq=args.encoding_is_seq, dataset_size=args.training_size, encoding_model=None, standardization_filename=args.standardization_filename)
         if args.encode_on_the_fly:
@@ -403,13 +406,14 @@ if args.eval_r_squared:
 
 
 # Log the arguments used in the decomposition
-args.seq2roles = None
-args.seq2pairs = None
-args.decoder_seq2roles = None
-args.discover_seq2roles = None
-args.indices2tokens = None
-args.decoder_indices2tokens = None
-with open(args.log_dir + args.model_name + ".decomposition_args.json", 'w') as fo:
-    json.dump(vars(args), fo)
+if not args.no_train:
+    args.seq2roles = None
+    args.seq2pairs = None
+    args.decoder_seq2roles = None
+    args.discover_seq2roles = None
+    args.indices2tokens = None
+    args.decoder_indices2tokens = None
+    with open(args.log_dir + args.model_name + ".decomposition_args.json", 'w') as fo:
+        json.dump(vars(args), fo)
 
 

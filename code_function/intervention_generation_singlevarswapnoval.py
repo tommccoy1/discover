@@ -138,19 +138,31 @@ def gen_full():
     order = [elt[0] for elt in ordering_args]
     order = "".join(order)
 
-    #arg_value0
+    #"var_y_close_bracket": 132, "var_y_comma": 133, "var_y_comma2": 134, "var_y_equals": 135, "var_y_lhs": 136, "var_y_open_bracket": 137, "var_y_open_quote_or_space1": 138, "var_y_open_quote_or_space2": 139, "var_y_value0": 140, "var_y_value1": 141, "var_y_value2"
+    #fr_old = "(0_var_id,var_x_value0);(0_var_id,var_x_value1);(0_var_id,var_x_value2);(0_var_id,var_x_close_bracket);(0_var_id,var_x_comma);(0_var_id,var_x_comma2);(0_varid,var_x_open_bracket);(0_varid,var_x_open_quote_or_space1);(0_varid,var_x_open_quote_or_space2);(0_var_id,var_y_value0);(0_var_id,var_y_value1);(0_var_id,var_y_value2);(0_var_id,var_y_close_bracket);(0_var_id,var_y_comma);(0_var_id,var_y_comma2);(0_varid,var_y_open_bracket);(0_varid,var_y_open_quote_or_space1);(0_varid,var_y_open_quote_or_space2)"
+    #fr_new = fr_old.replace("var_x", "TMP").replace("var_y", "var_x").replace("TMP", "var_y")
+
+    fr_old = "(0_var_lhs,x);(0_var_lhs,y);(0_var_id,var_x_lhs);(0_var_id,var_y_lhs);(0_var_id,var_x_equals);(0_var_id,var_y_equals)"
+    fr_new = "(0_var_lhs,y);(0_var_lhs,x);(0_var_id,var_y_lhs);(0_var_id,var_x_lhs);(0_var_id,var_y_equals);(0_var_id,var_x_equals)"
+
+
     fr_args_old = []
     fr_args_new = []
-    for index, (elt_old, elt_new) in enumerate(zip(ordering_args[0][1], ordering_args[1][1])):
-        fr_args_old.append("(0_argvalue" + str(index) + "," + elt_old + ")") 
-        fr_args_new.append("(0_argvalue" + str(index) + "," + elt_new + ")")
+    if arg_name == "x":
+        for index, (elt_old, elt_new) in enumerate(zip(x, y)):
+            fr_args_old.append("(0_arg_value" + str(index) + "," + elt_old + ")") 
+            fr_args_new.append("(0_arg_value" + str(index) + "," + elt_new + ")")
+    elif arg_name == "y":
+        for index, (elt_old, elt_new) in enumerate(zip(y, x)):
+            fr_args_old.append("(0_arg_value" + str(index) + "," + elt_old + ")")
+            fr_args_new.append("(0_arg_value" + str(index) + "," + elt_new + ")")
 
-#"var_y_close_bracket": 132, "var_y_comma": 133, "var_y_comma2": 134, "var_y_equals": 135, "var_y_lhs": 136, "var_y_open_bracket": 137, "var_y_open_quote_or_space1": 138, "var_y_open_quote_or_space2": 139, "var_y_value0": 140, "var_y_value1": 141, "var_y_value2"
-    fr_old = "(0_var_id,var_x_value0);(0_var_id,var_x_value1);(0_var_id,var_x_value2);(0_var_id,var_x_close_bracket);(0_var_id,var_x_comma);(0_var_id,var_x_comma2);(0_varid,var_x_open_bracket);(0_varid,var_x_open_quote_or_space1);(0_varid,var_x_open_quote_or_space2);(0_var_id,var_y_value0);(0_var_id,var_y_value1);(0_var_id,var_y_value2);(0_var_id,var_y_close_bracket);(0_var_id,var_y_comma);(0_var_id,var_y_comma2);(0_varid,var_y_open_bracket);(0_varid,var_y_open_quote_or_space1);(0_varid,var_y_open_quote_or_space2)"
-    fr_new = fr_old.replace("var_x", "TMP").replace("var_y", "var_x").replace("TMP", "var_y")
 
-    #fr_old = fr_old + ";" + ":".join(fr_args_old)
-    #fr_new = fr_new + ";" + ":".join(fr_args_new)
+    fr_arg_old = ";".join(fr_args_old)
+    fr_arg_new = ";".join(fr_args_new)
+
+    fr_old = fr_old + ";" + fr_arg_old
+    fr_new = fr_new + ";" + fr_arg_new
 
     return full_command, change[0], alter[0], "".join(x), "".join(y), order, "".join(modified_string), modified_string, modified_modified_string, fr_old, fr_new, full_command_modified, y, x
 
@@ -183,8 +195,8 @@ for _ in range(n_intervention):
     examples_intervention.append(example_intervention)
 
 
-fo = open("base_sentences/interventions.singlevarswap", "w")
-fo_eval = open("base_sentences/interventions_eval.singlevarswap", "w")
+fo = open("base_sentences/interventions.singlevarswapnoval", "w")
+fo_eval = open("base_sentences/interventions_eval.singlevarswapnoval", "w")
 fo_eval.write("sentence\ttarget_seq\tchange\talter\tx\ty\torder\tanswer_str\tanswer\n")
 fo.write("sentence\ttarget_seq\tchange\talter\tx\ty\torder\tanswer_str\tanswer\tnew_answer\tfr_pairs_old\tfr_pairs_new\n")
 for example, example_intervention in zip(examples, examples_intervention):

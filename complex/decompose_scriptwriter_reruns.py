@@ -2,7 +2,7 @@
 
 directory = "/gpfs/radev/home/rtm34/scratch/discover/complex"
 
-fo = open("decompose_llms_seed1.sh", "w")
+fo = open("decompose_llms_seed24.sh", "w")
 
 model_list = [("gemma-3-27b-pt", "1,16,31,46,62", 5376),
         ("gpt2-xl", "1,12,24,36,48", 1600),
@@ -12,7 +12,7 @@ model_list = [("gemma-3-27b-pt", "1,16,31,46,62", 5376),
         ("OLMo-2-1124-13B", "1,10,20,30,40", 5120),
         ("Llama-3.1-8B", "1,8,16,24,32", 4096)]
 
-for seed in ["1"]:
+for seed in ["2", "3", "4"]:
 
 	for model, layer_list, hidden_size in model_list:
 	    for layer in [int(x) for x in layer_list.split(",")]:
