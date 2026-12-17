@@ -27,6 +27,36 @@ pip install accelerate
 ```
 
 
+## Quickstart
+
+In this quickstart, we first train a simple sequence-to-sequence model (specifically, a GRU) to reverse sequences of letters. We then analyze it using the DISCOVER method; specifically, we approximate its representations using an interpretable structure in which the input is encoded using bidirectional positions, and we test how well this approximation can reconstruct the behavior of the original model.
+
+0. Set up directory (make sure you have first installed the Requirements described above)
+```
+mkdir quickstart
+cd quickstart
+mkdir data
+mkdir logs
+mkdir weights
+cp ../letter_sequence/dataset_generation.py .
+```
+
+1. Generate data. You should see the data inside `data/`
+```
+python dataset_generation.py --n_train 50000 --n_valid 2000 --n_test 5000 --max_seq_length 6 --min_seq_length 1 --prefix reverse --task reverse --random_seed 12345 --data_dir data/
+```
+
+2. Train the target model. You should see metrics printing out as it trains. The weights will be saved in `quickstart/weights`.
+```
+cd ..
+python train_seq2seq.py --architecture GRU --hidden_size 64 --emb_size 10 --patience 5 --learning_rate_decay_patience 5 --batch_size 32 --eval_every 300 --dropout 0.1 --dataset_prefix reverse --headers --model_name gru_reverse --data_dir quickstart/data/ --weight_dir quickstart/weights/ --log_dir quickstart/logs/
+```
+
+3. Approximate the target model's weights with a TPR. It should get a high accuracy and agreement (printed at the very end). This is the result of approximating the target model with bidirectional roles; you can also try left-to-right or right-to-left roles by changing the argument `--discover_role_scheme` from `bi` to `ltr` (for left-to-right) or `rtl` (for right-to-left), and also similarly changing the `bi` inside `--model_name`; you should find that left-to-right works poorly while right-to-left is almost as good as bidirectional.
+```
+python decompose.py --json_args quickstart/logs/gru_reverse_0.training_args.json --discover_hidden_size 64 --discover_emb_size 20 --discover_role_emb_size 20 --discover_role_scheme bi --discover_has_linear_layer --eval_every 300 --batch_size 32 --model_name tpe_bi_reverse --decoder_model_name gru_reverse_0 --task_type encoding --encode_on_the_fly --eval_swapping
+```
+
 ## Letter sequence experiments
 
 
