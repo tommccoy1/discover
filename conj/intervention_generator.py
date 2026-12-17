@@ -93,7 +93,7 @@ while len(interventions) < args.n_interventions:
     s2[replace_index] = words2[replace_index]
 
 
-    role_list = ["subj1_" + verb, "verb1", "obj1_" + verb, "subj2_" + verb, "verb2", "obj2_" + verb]
+    role_list = ["subj1", "verb1", "obj1", "subj2", "verb2", "obj2"]
     change = "0_" + role_list[replace_index] + "&" + s1[replace_index] + "->" + "0_" + role_list[replace_index] + "&" + s2[replace_index]
 
 

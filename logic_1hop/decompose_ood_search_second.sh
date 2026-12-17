@@ -1,0 +1,15 @@
+
+
+
+
+
+
+python decompose_ensemble.py --llm_name gpt-oss --discover_role_scheme logic_bi --discover_emb_size 100 --discover_role_emb_size 50 --log_dir logic_1hop/logs/ --weight_dir logic_1hop/weights/ --data_dir logic_1hop/data/ --truncate_after_strs '<|end|>,<' --truncate_before_strs 'final<|message|>' --delete_strings ")}" --batch_size 12 --prefix_filename prefix_ood.txt --lr 0.0001 --patience 5 --learning_rate_decay_patience 2 --eval_every 200 --eval_acc_every 2000 --valid_stop_early_index 100 --valid_acc_stop_early_index 100 --max_length 50 --discover_dataset_prefix sentences_ood --extra_evaluation_suffixes .gen1_valid,.gen2_valid --log_suffix _ood_l21_0.0005 --l21_lambda_fillers_ens 0.0005 --l21_lambda_roles_ens 0.0005
+
+python decompose_ensemble.py --llm_name gpt-oss --discover_role_scheme logic_bi --discover_emb_size 100 --discover_role_emb_size 50 --log_dir logic_1hop/logs/ --weight_dir logic_1hop/weights/ --data_dir logic_1hop/data/ --truncate_after_strs '<|end|>,<' --truncate_before_strs 'final<|message|>' --delete_strings ")}" --batch_size 12 --prefix_filename prefix_ood.txt --lr 0.0001 --patience 5 --learning_rate_decay_patience 2 --eval_every 200 --eval_acc_every 2000 --valid_stop_early_index 100 --valid_acc_stop_early_index 100 --max_length 50 --discover_dataset_prefix sentences_ood --extra_evaluation_suffixes .gen1_valid,.gen2_valid --log_suffix _ood_l21_0.00005 --l21_lambda_fillers_ens 0.00005 --l21_lambda_roles_ens 0.00005
+
+
+python decompose_ensemble.py --llm_name gpt-oss --discover_role_scheme logic_bi --discover_emb_size 100 --discover_role_emb_size 50 --log_dir logic_1hop/logs/ --weight_dir logic_1hop/weights/ --data_dir logic_1hop/data/ --truncate_after_strs '<|end|>,<' --truncate_before_strs 'final<|message|>' --delete_strings ")}" --batch_size 12 --prefix_filename prefix_ood.txt --lr 0.0001 --patience 5 --learning_rate_decay_patience 2 --eval_every 200 --eval_acc_every 2000 --valid_stop_early_index 100 --valid_acc_stop_early_index 100 --max_length 50 --discover_dataset_prefix sentences_ood --extra_evaluation_suffixes .gen1_valid,.gen2_valid --log_suffix _ood_l21_0.00001 --l21_lambda_fillers_ens 0.00001 --l21_lambda_roles_ens 0.00001
+
+
+

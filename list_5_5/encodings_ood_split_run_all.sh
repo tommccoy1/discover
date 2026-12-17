@@ -1,0 +1,7 @@
+sbatch list_5_5/encodings_ood_split_1.scr
+sbatch list_5_5/encodings_ood_split_2.scr
+sbatch list_5_5/encodings_ood_split_3.scr
+sbatch list_5_5/encodings_ood_split_4.scr
+sbatch list_5_5/encodings_ood_split_5.scr
+sbatch list_5_5/encodings_ood_split_6.scr
+sbatch list_5_5/encodings_ood_split_7.scr

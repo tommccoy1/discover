@@ -1,0 +1,128 @@
+passive_ppback1-ppback1_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+passive_ppback1-ppback2_all <- c(0.03, 0.03, 0.03, 0.05, 0.03)
+Mean: 0.034
+2SD: 0.017888543819998323
+
+passive_ppback2-ppback1_all <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+passive_ppback2-ppback2_all <- c(0.94, 0.95, 0.95, 0.93, 0.93)
+Mean: 0.94
+2SD: 0.019999999999999907
+
+passive_rcback1-rcback1_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+passive_rcback1-rcback2_all <- c(0.59, 0.5, 0.49, 0.52, 0.55)
+Mean: 0.53
+2SD: 0.0812403840463596
+
+passive_rcback2-rcback1_all <- c(0.07, 0.08, 0.06, 0.06, 0.09)
+Mean: 0.072
+2SD: 0.026076809620810593
+
+passive_rcback2-rcback2_all <- c(1.0, 1.0, 0.99, 1.0, 0.99)
+Mean: 0.996
+2SD: 0.010954451150103333
+
+passive_ppfront1-ppfront1_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+passive_ppfront1-ppfront2_all <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+passive_ppfront2-ppfront1_all <- c(0.0, 0.0, 0.01, 0.0, 0.01)
+Mean: 0.004
+2SD: 0.010954451150103323
+
+passive_ppfront2-ppfront2_all <- c(0.94, 0.94, 0.94, 0.93, 0.94)
+Mean: 0.938
+2SD: 0.008944271909999068
+
+passive_rcfront1-rcfront1_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+passive_rcfront1-rcfront2_all <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+passive_rcfront2-rcfront1_all <- c(0.02, 0.04, 0.04, 0.03, 0.04)
+Mean: 0.034
+2SD: 0.01788854381999832
+
+passive_rcfront2-rcfront2_all <- c(0.99, 0.99, 0.99, 0.99, 0.99)
+Mean: 0.99
+2SD: 0.0
+
+tense_ppback1-ppback1_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+tense_ppback1-ppback2_all <- c(0.03, 0.02, 0.03, 0.02, 0.03)
+Mean: 0.026
+2SD: 0.01095445115010332
+
+tense_ppback2-ppback1_all <- c(0.05, 0.07, 0.06, 0.07, 0.08)
+Mean: 0.066
+2SD: 0.02280350850198276
+
+tense_ppback2-ppback2_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+tense_rcback1-rcback1_all <- c(0.98, 0.98, 0.98, 0.98, 0.98)
+Mean: 0.98
+2SD: 0.0
+
+tense_rcback1-rcback2_all <- c(0.45, 0.36, 0.4, 0.37, 0.39)
+Mean: 0.394
+2SD: 0.07014271166700074
+
+tense_rcback2-rcback1_all <- c(0.57, 0.66, 0.6, 0.58, 0.63)
+Mean: 0.608
+2SD: 0.07402702209328706
+
+tense_rcback2-rcback2_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+tense_ppfront1-ppfront1_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+tense_ppfront1-ppfront2_all <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+tense_ppfront2-ppfront1_all <- c(0.0, 0.0, 0.0, 0.0, 0.0)
+Mean: 0.0
+2SD: 0.0
+
+tense_ppfront2-ppfront2_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+
+tense_rcfront1-rcfront1_all <- c(0.98, 0.98, 0.98, 0.98, 0.98)
+Mean: 0.98
+2SD: 0.0
+
+tense_rcfront1-rcfront2_all <- c(0.04, 0.04, 0.06, 0.04, 0.04)
+Mean: 0.044
+2SD: 0.017888543819998316
+
+tense_rcfront2-rcfront1_all <- c(0.41, 0.41, 0.35, 0.35, 0.38)
+Mean: 0.38
+2SD: 0.06
+
+tense_rcfront2-rcfront2_all <- c(1.0, 1.0, 1.0, 1.0, 1.0)
+Mean: 1.0
+2SD: 0.0
+

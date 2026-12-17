@@ -75,9 +75,7 @@ def postprocess_llm_answer(answer, prefix_str_length, truncate_before_strs=None,
 
 
 # Functions for evaluation of seq2seq models and DISCOVER models
-# If target_model is not None, this returns the proportion of examples
-# for which model gives the same output as target_model
-def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, tf_ratio=0.0, target_model=None, prnt=False, pad_trg_left=False, index2token=None, tokenizer=None, truncate_token=None, prefix_length=None, suffix_length=None, prefix_str_length=None, max_length=None, truncate_before_strs=None, truncate_after_strs=None, stop_early_index=None, delete_strings=[], first_word=False, l1_lambda_fillers=None, l1_lambda_roles=None, l1_lambda_fillers_ens=None, l1_lambda_roles_ens=None):
+def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, tf_ratio=0.0, target_model=None, prnt=False, pad_trg_left=False, index2token=None, tokenizer=None, truncate_token=None, prefix_length=None, suffix_length=None, prefix_str_length=None, max_length=None, truncate_before_strs=None, truncate_after_strs=None, stop_early_index=None, delete_strings=[], first_word=False, l21_lambda_fillers=None, l21_lambda_roles=None, l21_lambda_fillers_ens=None, l21_lambda_roles_ens=None):
     
     dataset.reset()
 
@@ -214,14 +212,15 @@ def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, 
                 # swapping accuracy only works in that case)
                 correct_answer = batch[0]["answer"][0]
 
+
                 m_outputs = target_model(**model_inputs, output_hidden_states=True, use_cache=True)
                 m_hidden = m_outputs.hidden_states
-                answer_hidden, _, hidden = generate_text_from_hidden(tokenizer, model_inputs, target_model, m_hidden, truncate_token=truncate_token, max_length=max_length)
+                answer_hidden, _ = generate_text_from_hidden(tokenizer, model_inputs, target_model, m_hidden, truncate_token=truncate_token, max_length=max_length)
 
                 if suffix_length is not None:
-                    hidden_modified = [x.squeeze(0)[:-1*suffix_length] for x in hidden]
+                    hidden_modified = [x.squeeze(0)[:-1*suffix_length] for x in m_hidden]
                 else:
-                    hidden_modified = [x.squeeze(0)[:prefix_length] for x in hidden]
+                    hidden_modified = [x.squeeze(0)[:prefix_length] for x in m_hidden]
                 hidden_list = [x.to(dtype=torch.bfloat16).squeeze(0) for x in hidden_list]
                 hidden_combined = [torch.cat([hidden_modified[i], hidden_list[i]], 0).unsqueeze(0) for i in range(len(hidden_list))]
 
@@ -249,23 +248,23 @@ def evaluate(model, dataset, task_type="seq2seq", criterion=None, no_eos=False, 
                 # Multiplied by the batch size because the criterion internally
                 # averages over the batch size
                 loss = criterion(model_output, correct_output)*len(correct_output)
-                if l1_lambda_fillers is not None:
-                    l1_norm_filler = sum(p.abs().sum() for p in model.filler_embedding.parameters())
-                    loss = loss + l1_lambda_fillers * l1_norm_filler
-                if l1_lambda_roles is not None:
-                    l1_norm_role = sum(p.abs().sum() for p in model.role_embedding.parameters())
-                    loss = loss + l1_lambda_fillers * l1_norm_role
-                if l1_lambda_fillers_ens is not None:
+                if l21_lambda_fillers is not None:
+                    l21_norm_filler = torch.pow(torch.pow(model.filler_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                    loss = loss + l21_lambda_fillers * l21_norm_filler
+                if l21_lambda_roles is not None:
+                    l21_norm_role = torch.pow(torch.pow(model.role_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                    loss = loss + l21_lambda_roles * l21_norm_role
+                if l21_lambda_fillers_ens is not None:
                     tpe_index = 0
                     while hasattr(model, "tpe_" + str(tpe_index)):
-                        l1_norm_filler = sum(p.abs().sum() for p in getattr(model,"tpe_" + str(tpe_index)).filler_embedding.parameters())
-                        loss = loss + l1_lambda_fillers_ens * l1_norm_filler
+                        l21_norm_filler = torch.pow(torch.pow(getattr(model,"tpe_" + str(tpe_index)).filler_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                        loss = loss + l21_lambda_fillers_ens * l21_norm_filler
                         tpe_index += 1
-                if l1_lambda_roles_ens is not None:
+                if l21_lambda_roles_ens is not None:
                     tpe_index = 0
                     while hasattr(model, "tpe_" + str(tpe_index)):
-                        l1_norm_role = sum(p.abs().sum() for p in getattr(model,"tpe_" + str(tpe_index)).role_embedding.parameters())
-                        loss = loss + l1_lambda_roles_ens * l1_norm_role
+                        l21_norm_role = torch.pow(torch.pow(getattr(model,"tpe_" + str(tpe_index)).role_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                        loss = loss + l21_lambda_roles_ens * l21_norm_role
                         tpe_index += 1
                 
                 total_loss += loss.item()

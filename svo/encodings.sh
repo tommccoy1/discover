@@ -1,0 +1,7 @@
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture gemma-3-27b-pt --dataset_prefix sentences --token_to_encode . --layers 1,16,31,46,62 --headers --batch_size 32
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture gpt2-xl --dataset_prefix sentences --token_to_encode . --layers 1,12,24,36,48 --headers --batch_size 32
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture gpt-oss-20b --dataset_prefix sentences --token_to_encode . --layers 1,6,12,18,24 --headers --batch_size 32
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture pythia-12b --dataset_prefix sentences --token_to_encode . --layers 1,9,18,27,36 --headers --batch_size 32
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture Qwen3-14B --dataset_prefix sentences --token_to_encode . --layers 1,10,20,30,40 --headers --batch_size 32
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture OLMo-2-1124-13B --dataset_prefix sentences --token_to_encode . --layers 1,10,20,30,40 --headers --batch_size 32
+python generate_encodings_llm.py --data_dir /gpfs/radev/home/rtm34/scratch/discover/svo/data/ --architecture Llama-3.1-8B --dataset_prefix sentences --token_to_encode . --layers 1,8,16,24,32 --headers --batch_size 32

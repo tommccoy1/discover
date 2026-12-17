@@ -1,0 +1,9 @@
+arithmetic_3 <- 0.9776
+logic_1hop <- 0.7644
+code_function <- 0.9962
+passive <- 0.9381999999999998
+tense <- 0.9832000000000001
+subjaux <- 0.9673999999999999
+
+all_accs <- c(arithmetic_3, logic_1hop, code_function, passive, tense, subjaux)
+

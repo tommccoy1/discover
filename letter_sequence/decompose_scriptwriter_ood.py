@@ -13,8 +13,8 @@ for line in fi:
         continue
     parts = line.strip().split()
     model_name = "_".join(parts[0].split("_")[:-1])
-    l1_lambda = parts[1]
-    name2lambda[model_name] = l1_lambda
+    l21_lambda = parts[1]
+    name2lambda[model_name] = l21_lambda
 fi.close()
 
 
@@ -39,7 +39,7 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
             json = "letter_sequence/logs/" + model_name + ".training_args.json"
 
 
-            l1_lambda = name2lambda[model + "_" + task + "_" + role_scheme]
+            l21_lambda = name2lambda[model + "_" + task + "_" + role_scheme]
 
             discover_emb_size = "20"
 
@@ -49,7 +49,7 @@ for model in ["mlp", "gru", "transformer", "transformer_bottleneck"]:
                 discover_hidden = "64"
 
             preliminaries = "module load Python/3.10.8-GCCcore-12.2.0; source .venv/bin/activate; "
-            command = "python decompose.py --json_args " + json + " --discover_hidden_size " + discover_hidden + " --discover_emb_size " + discover_emb_size + " --discover_role_emb_size 20 --discover_role_scheme " + role_scheme + " --discover_has_linear_layer --eval_every 300 --batch_size 32 --model_name tpe_ood_" + role_scheme + "_" + task_type + "_" + model_name + " --decoder_model_name " + model_name + " --task_type " + task_type + " --encode_on_the_fly" + evals + " --dataset_prefix_to_encode " + task + "_ood_" + role_scheme + " --extra_evaluation_suffixes .gen1,.gen2,.gen3,.gen4 --l1_lambda_fillers " + l1_lambda + " --l1_lambda_roles " + l1_lambda
+            command = "python decompose.py --json_args " + json + " --discover_hidden_size " + discover_hidden + " --discover_emb_size " + discover_emb_size + " --discover_role_emb_size 20 --discover_role_scheme " + role_scheme + " --discover_has_linear_layer --eval_every 300 --batch_size 32 --model_name tpe_ood_" + role_scheme + "_" + task_type + "_" + model_name + " --decoder_model_name " + model_name + " --task_type " + task_type + " --encode_on_the_fly" + evals + " --dataset_prefix_to_encode " + task + "_ood_" + role_scheme + " --extra_evaluation_suffixes .gen1,.gen2,.gen3,.gen4 --l21_lambda_fillers " + l21_lambda + " --l21_lambda_roles " + l21_lambda
 
             fo.write(preliminaries + command + "\n")
 

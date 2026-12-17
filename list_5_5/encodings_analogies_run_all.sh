@@ -1,0 +1,7 @@
+sbatch list_5_5/encodings_analogies_1.scr
+sbatch list_5_5/encodings_analogies_2.scr
+sbatch list_5_5/encodings_analogies_3.scr
+sbatch list_5_5/encodings_analogies_4.scr
+sbatch list_5_5/encodings_analogies_5.scr
+sbatch list_5_5/encodings_analogies_6.scr
+sbatch list_5_5/encodings_analogies_7.scr

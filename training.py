@@ -35,7 +35,7 @@ else:
 #     over the sequence of output tokens
 #   - encoding: Encoding an input sequence, and trying to minimize the mean
 #     squared error between the encoding and a reference encoding
-def train(model=None, training_set=None, valid_set=None, n_epochs=100, patience=5, learning_rate_decay_patience=0, stopping_criterion="loss", eval_every=1000, eval_acc_every=None, valid_set_for_acc=None, target_model=None, model_name=None, lr=0.001, task_type="seq2seq", no_eos=False, get_padding_loss=False, weight_dir="weights/", save_encoder_only=False, pad_trg_left=False, tokenizer=None, truncate_token=None, prefix_length=None, suffix_length=None, prefix_str_length=None, max_length=None, truncate_before_strs=None, truncate_after_strs=None, valid_stop_early_index=None, valid_acc_stop_early_index=None, delete_strings=[], first_word=False, l1_lambda_fillers=None, l1_lambda_roles=None, l1_lambda_fillers_ens=None, l1_lambda_roles_ens=None, **kwargs):
+def train(model=None, training_set=None, valid_set=None, n_epochs=100, patience=5, learning_rate_decay_patience=0, stopping_criterion="loss", eval_every=1000, eval_acc_every=None, valid_set_for_acc=None, target_model=None, model_name=None, lr=0.001, task_type="seq2seq", no_eos=False, get_padding_loss=False, weight_dir="weights/", save_encoder_only=False, pad_trg_left=False, tokenizer=None, truncate_token=None, prefix_length=None, suffix_length=None, prefix_str_length=None, max_length=None, truncate_before_strs=None, truncate_after_strs=None, valid_stop_early_index=None, valid_acc_stop_early_index=None, delete_strings=[], first_word=False, l21_lambda_fillers=None, l21_lambda_roles=None, l21_lambda_fillers_ens=None, l21_lambda_roles_ens=None, **kwargs):
 
     # Put model in training mode
     model.train()
@@ -109,23 +109,23 @@ def train(model=None, training_set=None, valid_set=None, n_epochs=100, patience=
             # Backpropagate
             optimizer.zero_grad()
             loss = criterion(model_output, correct_output)
-            if l1_lambda_fillers is not None:
-                l1_norm_filler = sum(p.abs().sum() for p in model.filler_embedding.parameters())
-                loss = loss + l1_lambda_fillers * l1_norm_filler
-            if l1_lambda_roles is not None:
-                l1_norm_role = sum(p.abs().sum() for p in model.role_embedding.parameters())
-                loss = loss + l1_lambda_fillers * l1_norm_role
-            if l1_lambda_fillers_ens is not None:
+            if l21_lambda_fillers is not None:
+                l21_norm_filler = torch.pow(torch.pow(model.filler_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                loss = loss + l21_lambda_fillers * l21_norm_filler
+            if l21_lambda_roles is not None:
+                l21_norm_role = torch.pow(torch.pow(model.role_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                loss = loss + l21_lambda_roles * l21_norm_role
+            if l21_lambda_fillers_ens is not None:
                 tpe_index = 0
                 while hasattr(model, "tpe_" + str(tpe_index)):
-                    l1_norm_filler = sum(p.abs().sum() for p in getattr(model,"tpe_" + str(tpe_index)).filler_embedding.parameters())
-                    loss = loss + l1_lambda_fillers_ens * l1_norm_filler
+                    l21_norm_filler = torch.pow(torch.pow(getattr(model,"tpe_" + str(tpe_index)).filler_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                    loss = loss + l21_lambda_fillers_ens * l21_norm_filler
                     tpe_index += 1
-            if l1_lambda_roles_ens is not None:
+            if l21_lambda_roles_ens is not None:
                 tpe_index = 0
                 while hasattr(model, "tpe_" + str(tpe_index)):
-                    l1_norm_role = sum(p.abs().sum() for p in getattr(model,"tpe_" + str(tpe_index)).role_embedding.parameters())
-                    loss = loss + l1_lambda_roles_ens * l1_norm_role
+                    l21_norm_role = torch.pow(torch.pow(getattr(model,"tpe_" + str(tpe_index)).role_embedding.weight, 2).sum(dim=0), 0.5).abs().sum()
+                    loss = loss + l21_lambda_roles_ens * l21_norm_role
                     tpe_index += 1
             
             loss.backward()
@@ -135,7 +135,7 @@ def train(model=None, training_set=None, valid_set=None, n_epochs=100, patience=
             if index % eval_every == 0:
 
                 # Get the loss and accuracy on the validation set
-                results = evaluate(model, valid_set, task_type=task_type, criterion=criterion, no_eos=no_eos, tf_ratio=1.0, pad_trg_left=pad_trg_left, stop_early_index=valid_stop_early_index, delete_strings=delete_strings, first_word=first_word, l1_lambda_fillers=l1_lambda_fillers, l1_lambda_roles=l1_lambda_roles, l1_lambda_fillers_ens=l1_lambda_fillers_ens, l1_lambda_roles_ens=l1_lambda_roles_ens)
+                results = evaluate(model, valid_set, task_type=task_type, criterion=criterion, no_eos=no_eos, tf_ratio=1.0, pad_trg_left=pad_trg_left, stop_early_index=valid_stop_early_index, delete_strings=delete_strings, first_word=first_word, l21_lambda_fillers=l21_lambda_fillers, l21_lambda_roles=l21_lambda_roles, l21_lambda_fillers_ens=l21_lambda_fillers_ens, l21_lambda_roles_ens=l21_lambda_roles_ens)
                 valid_acc = results["accuracy"]
                 valid_loss = results["loss"]
 
@@ -190,7 +190,7 @@ def train(model=None, training_set=None, valid_set=None, n_epochs=100, patience=
             # Evaluate accuracy on the validation set
             if eval_acc_every is not None:
                 if index % eval_acc_every == 0:
-                    results = evaluate(model, valid_set_for_acc, target_model=target_model, task_type=task_type + "_acc", criterion=None, tokenizer=tokenizer, truncate_token=truncate_token, prefix_length=prefix_length, suffix_length=suffix_length, prefix_str_length=prefix_str_length, max_length=max_length, truncate_before_strs=truncate_before_strs, truncate_after_strs=truncate_after_strs, stop_early_index=valid_acc_stop_early_index, delete_strings=delete_strings, first_word=first_word, l1_lambda_fillers=l1_lambda_fillers, l1_lambda_roles=l1_lambda_roles, l1_lambda_fillers_ens=l1_lambda_fillers_ens, l1_lambda_roles_ens=l1_lambda_roles_ens)
+                    results = evaluate(model, valid_set_for_acc, target_model=target_model, task_type=task_type + "_acc", criterion=None, tokenizer=tokenizer, truncate_token=truncate_token, prefix_length=prefix_length, suffix_length=suffix_length, prefix_str_length=prefix_str_length, max_length=max_length, truncate_before_strs=truncate_before_strs, truncate_after_strs=truncate_after_strs, stop_early_index=valid_acc_stop_early_index, delete_strings=delete_strings, first_word=first_word, l21_lambda_fillers=l21_lambda_fillers, l21_lambda_roles=l21_lambda_roles, l21_lambda_fillers_ens=l21_lambda_fillers_ens, l21_lambda_roles_ens=l21_lambda_roles_ens)
                     valid_acc = results["accuracy"]
                     valid_agr = results["agreement"]
                     valid_target_acc = results["target_model_accuracy"]

@@ -28,22 +28,11 @@ parser = argparse.ArgumentParser(parents=[discover_parser], description="Argumen
 
 args = parser.parse_args()
 
-random_seed = args.random_seed
-
 if args.json_args is not None:
     with open(args.json_args, 'rt') as f:
         copy_args = argparse.Namespace()
         copy_args.__dict__.update(json.load(f))
         args = parser.parse_args(namespace=copy_args)
-
-# So that the random seed is not restricted to be the same
-# as in the loaded args
-args.random_seed = random_seed
-
-random.seed(args.random_seed)
-np.random.seed(args.random_seed)
-torch.manual_seed(args.random_seed)
-
 
 ####################################################################
 # Preliminaries
@@ -57,7 +46,25 @@ else:
 
 
 # Create filenames for saving logs and weights
-savename = "tpe_ensemble_" + args.llm_name + "_" + args.discover_role_scheme + "_" + str(args.discover_emb_size) + "_" + str(args.discover_role_emb_size) + args.log_suffix
+savename = "tpe_ensemble_" + args.llm_name + "_" + args.discover_role_scheme + args.log_suffix
+if not args.no_train:
+    model_index = 0
+    tmp_savename = savename + "_" + str(model_index)
+    while tmp_savename + ".log" in os.listdir(args.log_dir):
+        model_index += 1
+        tmp_savename = savename + "_" + str(model_index)
+    savename = tmp_savename
+    args.model_index = model_index
+
+    if args.random_seed is None:
+        args.random_seed = model_index
+
+random.seed(args.random_seed)
+np.random.seed(args.random_seed)
+torch.manual_seed(args.random_seed)
+
+
+
 log_name = args.log_dir + savename  + ".log"
 save_model_name = args.weight_dir + savename + ".weights"
 
@@ -76,6 +83,11 @@ if args.llm_name == "gpt-oss":
     llm_model = GptOssForCausalLM.from_pretrained(llm_model_name, torch_dtype=torch.bfloat16, device_map="auto")
 llm_model.eval()
 llm_model.requires_grad_(False) 
+
+logging.info("Model precision: " + str(llm_model.dtype))
+if torch.cuda.is_available():
+    device_idx = torch.cuda.current_device()
+    logging.info("GPU type:" + str(torch.cuda.get_device_name(device_idx)))
 
 
 if args.prefix_filename is not None:
@@ -170,7 +182,7 @@ for char in args.delete_strings:
 
 if not args.no_train:
     logging.info("starting to train!")
-    train(model=tpe_ensemble, training_set=train_set, valid_set=valid_set, n_epochs=100, patience=args.patience, learning_rate_decay_patience=args.learning_rate_decay_patience, stopping_criterion="loss", eval_every=args.eval_every, eval_acc_every=args.eval_acc_every, valid_set_for_acc=valid_set_for_acc, target_model=llm_model, model_name=savename, lr=args.lr, task_type="encoding_ensemble", no_eos=False, get_padding_loss=False, weight_dir=args.weight_dir, tokenizer=tokenizer, truncate_token=args.truncate_token, prefix_length=args.prefix_length, suffix_length=args.suffix_length, prefix_str_length=args.prefix_str_length, max_length=args.max_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, valid_stop_early_index=args.valid_stop_early_index, valid_acc_stop_early_index=args.valid_acc_stop_early_index, delete_strings=delete_strings, first_word=args.first_word, l1_lambda_fillers_ens=args.l1_lambda_fillers_ens, l1_lambda_roles_ens=args.l1_lambda_roles_ens)
+    train(model=tpe_ensemble, training_set=train_set, valid_set=valid_set, n_epochs=100, patience=args.patience, learning_rate_decay_patience=args.learning_rate_decay_patience, stopping_criterion="loss", eval_every=args.eval_every, eval_acc_every=args.eval_acc_every, valid_set_for_acc=valid_set_for_acc, target_model=llm_model, model_name=savename, lr=args.lr, task_type="encoding_ensemble", no_eos=False, get_padding_loss=False, weight_dir=args.weight_dir, tokenizer=tokenizer, truncate_token=args.truncate_token, prefix_length=args.prefix_length, suffix_length=args.suffix_length, prefix_str_length=args.prefix_str_length, max_length=args.max_length, truncate_before_strs=args.truncate_before_strs, truncate_after_strs=args.truncate_after_strs, valid_stop_early_index=args.valid_stop_early_index, valid_acc_stop_early_index=args.valid_acc_stop_early_index, delete_strings=delete_strings, first_word=args.first_word, l21_lambda_fillers_ens=args.l21_lambda_fillers_ens, l21_lambda_roles_ens=args.l21_lambda_roles_ens)
 
 tpe_ensemble.load_state_dict(torch.load(save_model_name))
 

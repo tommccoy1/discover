@@ -1,0 +1,7 @@
+sbatch conj/encodings_interventions_1.scr
+sbatch conj/encodings_interventions_2.scr
+sbatch conj/encodings_interventions_3.scr
+sbatch conj/encodings_interventions_4.scr
+sbatch conj/encodings_interventions_5.scr
+sbatch conj/encodings_interventions_6.scr
+sbatch conj/encodings_interventions_7.scr
