@@ -16,7 +16,7 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-2. Install requirements
+2. Install requirements. We used Python 3.10.8, Pytorch version 2.11.0+cu128, Numpy version 2.2.6, Hugging Face Transformers version 5.9.0, and Accelerate version 1.13.0. On a standard Macbook laptop, we found the installation process to take 25 minutes.
 ```
 pip install -U pip setuptools wheel
 pip install torch
@@ -29,7 +29,7 @@ pip install accelerate
 
 ## Quickstart
 
-In this quickstart, we first train a simple sequence-to-sequence model (specifically, a GRU) to reverse sequences of letters. We then analyze it using the DISCOVER method; specifically, we approximate its representations using an interpretable structure in which the input is encoded using bidirectional positions, and we test how well this approximation can reconstruct the behavior of the original model.
+In this quickstart, we first train a simple sequence-to-sequence model (specifically, a GRU) to reverse sequences of letters. We then analyze it using the DISCOVER method; specifically, we approximate its representations using an interpretable structure in which the input is encoded using bidirectional positions, and we test how well this approximation can reconstruct the behavior of the original model. This quickstart took about 10 minutes on a standard Macbook laptop.
 
 0. Set up directory (make sure you have first installed the Requirements described above)
 ```
@@ -46,13 +46,13 @@ cp ../letter_sequence/dataset_generation.py .
 python dataset_generation.py --n_train 50000 --n_valid 2000 --n_test 5000 --max_seq_length 6 --min_seq_length 1 --prefix reverse --task reverse --random_seed 12345 --data_dir data/
 ```
 
-2. Train the target model. You should see metrics printing out as it trains. The weights will be saved in `quickstart/weights`.
+2. Train the target model. You should see metrics printing out as it trains. The weights will be saved in `quickstart/weights`. The final accuracy should be 1.0 (or close to it).
 ```
 cd ..
 python train_seq2seq.py --architecture GRU --hidden_size 64 --emb_size 10 --patience 5 --learning_rate_decay_patience 5 --batch_size 32 --eval_every 300 --dropout 0.1 --dataset_prefix reverse --headers --model_name gru_reverse --data_dir quickstart/data/ --weight_dir quickstart/weights/ --log_dir quickstart/logs/
 ```
 
-3. Approximate the target model's weights with a TPR. It should get a high accuracy and agreement (printed at the very end). This is the result of approximating the target model with bidirectional roles; you can also try left-to-right or right-to-left roles by changing the argument `--discover_role_scheme` from `bi` to `ltr` (for left-to-right) or `rtl` (for right-to-left), and also similarly changing the `bi` inside `--model_name`; you should find that left-to-right works poorly while right-to-left is almost as good as bidirectional.
+3. Approximate the target model's weights with a TPR. It should get a high accuracy and agreement (printed at the very end), with values that are 1.0 (or close to it). This is the result of approximating the target model with bidirectional roles; you can also try left-to-right or right-to-left roles by changing the argument `--discover_role_scheme` from `bi` to `ltr` (for left-to-right) or `rtl` (for right-to-left), and also similarly changing the `bi` inside `--model_name`; you should find that left-to-right works poorly while right-to-left is almost as good as bidirectional.
 ```
 python decompose.py --json_args quickstart/logs/gru_reverse_0.training_args.json --discover_hidden_size 64 --discover_emb_size 20 --discover_role_emb_size 20 --discover_role_scheme bi --discover_has_linear_layer --eval_every 300 --batch_size 32 --model_name tpe_bi_reverse --decoder_model_name gru_reverse_0 --task_type encoding --encode_on_the_fly --eval_swapping
 ```
@@ -82,7 +82,7 @@ python aggregate_target_model_accs.py
 cd ..
 ```
 
-3. Run DISCOVER
+3. Run DISCOVER. The outputs of aggregate_tpe_accs.py provide the data needed to reproduce Figure 3.2 of the paper.
 ```
 cd letter_sequence/
 python decompose_scriptwriter.py
@@ -274,7 +274,7 @@ cd svo
 python aggregate_decoder_acc.py 
 ```
 
-5. Run DISCOVER
+5. Run DISCOVER. The results of aggregate_tpe_results.py will give the data needed to reproduce Figure 4.1 (middle).
 ```
 cd svo/
 python decompose_scriptwriter.py 
@@ -328,7 +328,7 @@ python aggregate_decoder_acc.py
 ```
 
 
-5. Run DISCOVER
+5. Run DISCOVER. The results of aggregate_tpe_results.py will give the data needed to reproduce Figure 4.1 (top).
 ```
 cd list_3_5/
 python decompose_scriptwriter.py 
@@ -384,7 +384,7 @@ python aggregate_decoder_acc.py
 ```
 
 
-5. Run DISCOVER
+5. Run DISCOVER. The results of aggregate_tpe_results.py will give the data needed to reproduce Figure 4.1 (bottom).
 ```
 cd complex/
 python decompose_scriptwriter.py
@@ -1176,6 +1176,10 @@ cd ..
 source subjaux/interventions.sh
 ```
 
+
+### Reproducing Figure 5.1
+
+Once the experiments described above using GPT-OSS have been run, the results in Figure 5.1 can be reproduced by running `python aggregate_tpe_accs.py` inside the directory `gpt_oss_stats`. Meanwhile, the causal intervention results in Section 6 can be reproduced with `python aggregate_intervention_results.py`, and the results in Section 7 regarding generalization to novel role-filler pairs can be reproduced with `python aggregate_tpe_accs_ood.py`.
 
 
 ### Investigate number of roles
